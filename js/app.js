@@ -1,6 +1,7 @@
 import { inline, esc, renderBlock, plain } from './markdown.js';
 import { loadTemplate, fetchText, rowSpecs, newRow, slug } from './template.js';
 import * as A from './answers.js';
+import * as S from './sort.js';
 
 // ---------------------------------------------------------------- config & state
 
@@ -27,6 +28,7 @@ const state = {
   templates: new Map(), // template id -> Promise<template>
   loaded: new Map(),    // template id -> template, once resolved (for code that cannot await)
   drafts: new Map(),    // draft id -> { id, templateId, title, answers, createdAt, updatedAt, version }
+  sort: null,           // how the start page's list is ordered; read from storage at boot
   opened: null,         // { doc, tpl, name }
 };
 
@@ -98,6 +100,7 @@ async function boot() {
   } catch { state.index = []; }
 
   migrateLegacyDrafts();
+  state.sort = readSort();
 
   const q = new URLSearchParams(location.search).get('template');
   if (q && !location.hash) location.replace(`#/t/${encodeURIComponent(q)}`);
@@ -318,6 +321,11 @@ async function renderHome() {
   selected.clear();
   for (const d of drafts) selected.add(d.id);
 
+  // The list is its own node so that re-sorting can replace just the rows, leaving
+  // the rest of the page — and the ticks — where they are.
+  const listHost = h('div', { class: 'q-list' });
+  drawList(listHost, drafts, tpls);
+
   const cards = state.index.length
     ? state.index.map((t) => h('article', { class: 'card tpl-card' },
       h('div', { class: 'tpl-card-body' },
@@ -337,8 +345,8 @@ async function renderHome() {
       h('h1', { tabindex: '-1' }, 'Tell us what your project needs'),
       h('p', { class: 'lede' }, 'Pick a questionnaire and answer it section by section. Your answers are saved in this browser as you go, so you can stop and come back — and you can keep one going per project. When you are done, review your answers and send them to us, or export a copy as YAML or Markdown.')),
     drafts.length ? h('h2', { class: 'label-heading' }, 'In progress') : null,
-    drafts.length ? bulkBar(drafts, tpls) : null,
-    drafts.length ? h('div', { class: 'q-list' }, drafts.map((d) => draftRow(d, tpls.get(d.templateId)))) : null,
+    drafts.length ? bulkBar(drafts, tpls, listHost) : null,
+    drafts.length ? listHost : null,
     h('h2', { class: 'label-heading' }, drafts.length ? 'Capture new needs' : 'Questionnaires'),
     h('div', { class: 'tpl-grid' }, cards),
     h('h2', { class: 'label-heading' }, 'Move captures between browsers'),
@@ -384,7 +392,93 @@ function refreshBulkBar(drafts) {
   if (box) { box.checked = n > 0; box.indeterminate = n > 0 && n < drafts.length; }
 }
 
-function bulkBar(drafts, tpls) {
+// ---------------------------------------------------------------- ordering the list
+//
+// Captures arrive from storage newest-saved first, which answers "what was I just
+// doing" but not "where is NEED-0007" or "what have I barely started". The choice is
+// kept in this browser beside the drafts, because it is a property of how someone
+// works rather than of the data.
+
+const SORT_KEY = 'ipreq.sort';
+
+function readSort() {
+  try { return S.normalizeSort(JSON.parse(store.get(SORT_KEY) || 'null')); } catch { return S.normalizeSort(null); }
+}
+const writeSort = (sort) => store.set(SORT_KEY, JSON.stringify(sort));
+
+/** A draft as the sorter sees it: no DOM, no template objects, just the keys. */
+function sortRow(d, tpl) {
+  const prog = tpl ? A.progress(tpl, d.answers) : null;
+  return {
+    id: d.id,
+    label: labelFor(d, tpl),
+    needId: tpl ? firstNeedId(tpl, d.answers) : '',
+    createdAt: d.createdAt,
+    updatedAt: d.updatedAt,
+    done: prog ? prog.reduce((a, p) => a + p.done, 0) : 0,
+    total: prog ? prog.reduce((a, p) => a + p.total, 0) : 0,
+  };
+}
+
+/** The first need ID a capture carries — what a multi-need capture files under. */
+function firstNeedId(tpl, answers) {
+  const n = A.needCount(tpl, answers);
+  for (let i = 0; i < (n || 1); i++) {
+    const id = answerAt(tpl, answers, n ? i : null, 'need_id');
+    if (id) return id;
+  }
+  return '';
+}
+
+/** Order `drafts` by the stored choice and draw them into `host`. */
+function drawList(host, drafts, tpls) {
+  const by = new Map(drafts.map((d) => [d.id, d]));
+  const order = S.sortRows(drafts.map((d) => sortRow(d, tpls.get(d.templateId))), state.sort);
+  host.replaceChildren(...order.map((r) => draftRow(by.get(r.id), tpls.get(by.get(r.id).templateId))));
+  autosize(host);
+}
+
+const flipHint = (sort) => `Sorted ${S.describeSort(sort).toLowerCase()} — click to reverse`;
+
+function sortControl(drafts, tpls, listHost) {
+  const redraw = () => {
+    writeSort(state.sort);
+    drawList(listHost, drafts, tpls);
+    const sum = document.querySelector('[data-sort-key]');
+    if (sum) sum.textContent = `Sort: ${S.sortByKey(state.sort.key).label} ▾`;
+    const flip = document.querySelector('[data-sort-dir]');
+    if (flip) {
+      flip.textContent = `${S.describeSort(state.sort)} \u21c5`;
+      flip.title = flipHint(state.sort);
+      flip.setAttribute('aria-label', flipHint(state.sort));
+    }
+    refreshBulkBar(drafts);
+  };
+  const close = (e) => e.target.closest('details')?.removeAttribute('open');
+
+  return [
+    h('details', { class: 'menu' },
+      h('summary', { class: 'btn ghost small', 'data-sort-key': true }, `Sort: ${S.sortByKey(state.sort.key).label} ▾`),
+      h('div', { class: 'menu-list' }, S.SORTS.map((s) => h('button', {
+        type: 'button', class: `menu-item${s.key === state.sort.key ? ' current' : ''}`,
+        onClick: (e) => {
+          // Picking the sort you are already on reverses it, which is what a second
+          // click on a column header does everywhere else.
+          state.sort = s.key === state.sort.key
+            ? { key: s.key, dir: state.sort.dir === 'asc' ? 'desc' : 'asc' }
+            : { key: s.key, dir: s.dir };
+          redraw(); close(e);
+        },
+      }, s.label)))),
+    h('button', {
+      class: 'btn ghost small', type: 'button', 'data-sort-dir': true,
+      title: flipHint(state.sort), 'aria-label': flipHint(state.sort),
+      onClick: () => { state.sort = { ...state.sort, dir: state.sort.dir === 'asc' ? 'desc' : 'asc' }; redraw(); },
+    }, `${S.describeSort(state.sort)} \u21c5`),
+  ];
+}
+
+function bulkBar(drafts, tpls, listHost) {
   const selectAll = h('input', {
     type: 'checkbox', checked: true, 'data-select-all': true, 'aria-label': 'Select every questionnaire',
     onChange: (e) => {
@@ -396,6 +490,7 @@ function bulkBar(drafts, tpls) {
   });
   return h('div', { class: 'bulk-bar' },
     h('label', { class: 'bulk-select' }, selectAll, h('span', { 'data-bulk-count': true }, `All ${drafts.length} selected`)),
+    h('div', { class: 'bulk-sort' }, drafts.length > 1 ? sortControl(drafts, tpls, listHost) : null),
     h('div', { class: 'bulk-actions' },
       h('button', {
         class: 'btn danger', type: 'button', 'data-bulk-delete': true,
@@ -636,7 +731,7 @@ function draftRow(d, tpl) {
   const tplTitle = tpl?.title || state.index.find((t) => t.id === d.templateId)?.title || d.templateId;
 
   const pick = h('input', {
-    type: 'checkbox', checked: true, 'data-pick': d.id, class: 'q-pick',
+    type: 'checkbox', checked: selected.has(d.id), 'data-pick': d.id, class: 'q-pick',
     'aria-label': `Include “${labelFor(d, tpl)}” in a bulk export`,
     onChange: (e) => { e.target.checked ? selected.add(d.id) : selected.delete(d.id); refreshBulkBar(listDrafts()); },
   });
