@@ -44,6 +44,12 @@ the skill actually does. It is the only text an agent reads when deciding whethe
 to use the skill at all, so it has to name the task, the words someone would
 actually type when they want it, and the neighbouring task it is *not* for.
 
+**How long?** Aim for **60-130 words**, roughly 400-800 characters. For scale:
+the median description across the 297 skills installed on a typical machine is
+about 53 words, but those mostly name the task and stop. The two in this
+repository are 133 and 116 words, because they also give the phrasings someone
+would type *and* the boundary — which is what is being asked of you here.
+
 `node scripts/lint-skills.mjs` checks it against the Agent Skills spec — at most
 1024 characters, and no angle brackets, so it fails if a `<placeholder>` from
 this scaffold survived into the description. It warns when the description has no

@@ -1,6 +1,6 @@
 ---
 name: skill-template
-description: Replace this before you ship. Say in one paragraph what the skill does, what it is given and what it produces, then the words someone would actually type when they want it, then the neighbouring task it is not for. This is the only text an agent reads when deciding whether to use a skill at all, so it carries the whole routing decision on its own. Aim for 300-800 characters; the hard limit is 1024.
+description: Replace this before you ship. Say in one paragraph what the skill does, what it is given and what it produces, then the words someone would actually type when they want it, then the neighbouring task it is not for. This is the only text an agent reads when deciding whether to use a skill at all, so it carries the whole routing decision on its own. Aim for 60-130 words, about 400-800 characters; the hard limit is 1024 characters, roughly 160 words.
 ---
 
 <!--
