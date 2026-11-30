@@ -1,5 +1,98 @@
 # Informatics Platform – Need Capture
 
+<!-- workshop-banner:start -->
+<!-- Specific to the `workshop` branch. Delete this whole block when merging to `main`. -->
+
+## You are on the `workshop` branch
+
+This branch is where the **agent skills** are built — the pipeline that turns raw
+material into needs, specifications and capabilities. The web app lives on `main`
+and is not what you are here for.
+
+**Retreat workshop · 1 December 2026 · 90 minutes.** Everyone leaves with one
+skill in a pull request, and the pipeline has fewer gaps than it did at
+breakfast.
+
+### Tonight, ten minutes
+
+```bash
+git clone https://github.com/biosustain/IP-need-capture-tool.git
+cd IP-need-capture-tool
+git checkout workshop                                          # workshop, not main
+node scripts/lint-skills.mjs
+node scripts/validate-need-yaml.mjs workshop/sample-needs/*.yaml
+```
+
+Both should finish with `0 error(s)`. Warnings are expected and are the point.
+You also need [Claude Code](https://claude.com/claude-code), Node 20 or newer,
+and push access to this repository — [`workshop/SETUP.md`](workshop/SETUP.md) has
+the two-minute check for that, and says what to do if it fails.
+
+### The four things to read
+
+| | |
+| --- | --- |
+| [`workshop/SETUP.md`](workshop/SETUP.md) | Do this tonight. Install, clone, run the checks, pick a first and second choice. |
+| [`workshop/skill-menu.md`](workshop/skill-menu.md) | Nine pre-scoped skills, ordered by what actually finishes in 42 minutes. Each is also an [open issue](https://github.com/biosustain/IP-need-capture-tool/issues?q=is%3Aissue+label%3Askill) — comment on one to claim it. |
+| [`workshop/README.md`](workshop/README.md) | The plan: run of show, the two checkpoints, and what "done" means. |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Branching, the skill scaffold, and the five checks CI runs. |
+
+The deck is in [`workshop/slides/`](workshop/slides/).
+
+### What you are building
+
+A skill is a directory under `.claude/skills/` holding a `SKILL.md`: YAML
+frontmatter carrying a `name` and a `description`, then the instructions an agent
+follows. **It is prose, not code.**
+
+```bash
+cp -r workshop/skill-template .claude/skills/<your-skill>
+node scripts/lint-skills.mjs .claude/skills/<your-skill>
+```
+
+Read [`.claude/skills/need-capture/SKILL.md`](.claude/skills/need-capture/SKILL.md)
+before you write yours. It is the only skill here that has been used on real
+material, and it is the house style: a stated job, the contract as a table, a
+numbered procedure, and a *What not to do* section.
+
+Three rules decide whether a skill is any good here:
+
+1. **The description is the routing decision.** It is the only text an agent reads
+   before deciding to load the skill at all. Name the task, the words someone
+   would actually type, and the neighbouring task this is *not* for.
+2. **A skill stops at its own stage.** Capture does not write requirements. If you
+   catch yourself writing *the system shall*, you have taken someone else's job.
+3. **Empty beats invented.** A field nobody discussed stays blank and is named as
+   an open question. A specification whose gaps are visible beats one that reads
+   as complete and is not.
+
+### Material you can use safely
+
+[`workshop/sample-needs/`](workshop/sample-needs/) and
+[`workshop/sample-transcript.md`](workshop/sample-transcript.md) invent a project,
+the people and the instruments, so they sit in a public repository with no client
+data in them. The real captures stay in `.local-assets/`, which is gitignored.
+
+They carry a deliberate gradient of gaps. `P9.9-NEED-0003` has **no acceptance
+check, no tester and no date** — run your skill on it. If it produces one of
+those, the rule that stops it is the most valuable thing you will write.
+
+### The one rule that protects the live app
+
+**Target `workshop` with your pull request, never `main`.** The Pages workflow
+runs on a push to `main` and nothing else, so nothing merged here can change the
+live site. Experiment freely.
+
+<!-- workshop-banner:end -->
+
+---
+
+## The app this repository ships
+
+Everything below documents the web app on `main`. You do not need it to write a
+skill, but the questionnaire, the need format and the validator it describes are
+the contract your skill writes against.
+
 A small static web app for collecting project data **needs** from clients of the BRIGHT
 Informatics Platform. Questionnaires are plain Markdown templates; clients answer them section by
 section, review their answers, and send the exported file to the team by email.
