@@ -3,17 +3,30 @@
 Do this tonight. The session has 42 minutes of building in it, and every minute
 spent installing is a minute not spent writing a skill.
 
-## 1. Claude Code
+## 1. An AI coding agent
 
-Install it and sign in: <https://claude.com/claude-code>. Check it opens:
+[Claude Code](https://claude.com/claude-code) is the recommended one, and it is
+what the demo is driven in. Install it, sign in, and check it opens:
 
 ```bash
 claude --version
 ```
 
-Any editor is fine — terminal, VS Code or JetBrains extension. If you cannot get
-it installed, come anyway: you will pair with someone, and the writing matters
-more than the typing.
+Any editor is fine — terminal, VS Code or JetBrains extension.
+
+**Another agent is fine.** A skill is a Markdown file with YAML frontmatter, so
+Cursor, Copilot, Codex, a Gemini CLI or a chat window can all be pointed at one:
+*follow the instructions in `.claude/skills/<name>/SKILL.md` and apply them to
+`workshop/sample-needs/`*. You write the same file, it passes the same lint, and
+it works in Claude Code afterwards.
+
+The one thing only Claude Code does is load a skill **from its `description`,
+without being told which file to read**. That is the mechanism behind the first
+of the three rules, and you will see it work once in the demo whatever you are
+running yourself.
+
+If you cannot get anything installed, come anyway: you will pair with someone,
+and the writing matters more than the typing.
 
 ## 2. Node
 

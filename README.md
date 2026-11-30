@@ -24,9 +24,14 @@ node scripts/validate-need-yaml.mjs workshop/sample-needs/*.yaml
 ```
 
 Both should finish with `0 error(s)`. Warnings are expected and are the point.
-You also need [Claude Code](https://claude.com/claude-code), Node 20 or newer,
-and push access to this repository — [`workshop/SETUP.md`](workshop/SETUP.md) has
-the two-minute check for that, and says what to do if it fails.
+
+The hard requirements are **Node 20 or newer** and **push access to this
+repository** — [`workshop/SETUP.md`](workshop/SETUP.md) has the two-minute check
+for both, and says what to do if either fails. Bring an AI coding agent as well:
+[Claude Code](https://claude.com/claude-code) is what the demo is driven in and
+the only one that loads a skill from its `description` without being told to, but
+any agent can be pointed at a `SKILL.md`, and the file you write is the same
+either way.
 
 ### The four things to read
 

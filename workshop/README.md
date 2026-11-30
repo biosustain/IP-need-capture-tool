@@ -129,7 +129,7 @@ list on the board and carry it into the close.
 
 | Risk | What to do |
 | --- | --- |
-| No Claude Code, no org access | Pair. Driver writes, navigator runs. |
+| No agent installed, or no org access | Pair. Driver writes, navigator runs. |
 | Everyone picks stage 2 | The menu is ordered by difficulty on purpose; allocate out loud. |
 | Someone finishes in 20 minutes | Send them at a validator script for their own skill's output. |
 | Nobody's skill works | Fine. Merge the SKILL.md anyway and say so in the close — writing the stage down is the deliverable; the running is next week's. |
