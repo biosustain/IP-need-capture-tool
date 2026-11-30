@@ -73,8 +73,11 @@ node scripts/test-sort.mjs              # ordering of the start page's list
 The repository is `biosustain/IP-need-capture-tool`.
 
 1. In **Settings → Pages**, set **Source** to **GitHub Actions**.
-2. Push to `main`. The workflow rebuilds `templates/index.json` and deploys the site to
-   `https://biosustain.github.io/IP-need-capture-tool/`.
+2. Merge a pull request into `main` — direct pushes are blocked, see
+   [Branch protection](#branch-protection). The workflow rebuilds `templates/index.json` and
+   deploys the site to `https://biosustain.github.io/IP-need-capture-tool/`.
+
+The workflow ignores `**/README.md`, so a documentation-only merge does not redeploy the site.
 
 > GitHub Actions minutes are billed for private repositories, and a Pages site built from a private
 > repository on the organisation's Team plan is still publicly reachable — access-controlled Pages
@@ -490,6 +493,42 @@ commented, so it can be read end to end in one sitting — about 1,300 lines of 
 four modules.
 
 If you change it, you are under no obligation to keep using an AI to do so ;)
+
+## Branch protection
+
+`main` is governed by the **Protect main** ruleset
+([Settings → Rules](https://github.com/biosustain/IP-need-capture-tool/rules/28151548)). It is
+active and targets the default branch.
+
+| Rule | What it means here |
+| --- | --- |
+| Restrict updates | No direct pushes to `main`. Every change arrives as a pull request. |
+| Restrict deletions | `main` cannot be deleted. |
+| Block force pushes | No non-fast-forward pushes. The history of `main` only ever grows. |
+| Require a pull request | One approving review before merge. Merge, squash and rebase are all permitted. |
+
+Two things that are easy to be caught out by:
+
+- **Unattributed changes need an extra approval.** A commit GitHub cannot attribute to a user
+  account needs approval beyond the single required review. Much of what a coding agent writes
+  falls into that category.
+- **Repository admins can bypass all of it.** That bypass is for recovery, not for routine work.
+  The ruleset requires *no* status check, so the one required review is the only gate this
+  repository has — a change that skips it is unreviewed, not merely quick.
+
+The flow for any change to the app, down to a one-line fix:
+
+```bash
+git checkout main && git pull
+git checkout -b <branch>
+# ...make the change, commit...
+gh pr create --base main
+```
+
+The agent skills under `.claude/skills/` are developed on the long-lived `workshop` branch and
+reach `main` as one reviewed pull request per batch, so work in progress never touches the
+deployed site. That branch's own model and checks are written up in
+[`CONTRIBUTING.md` on `workshop`](https://github.com/biosustain/IP-need-capture-tool/blob/workshop/CONTRIBUTING.md).
 
 ## License
 
