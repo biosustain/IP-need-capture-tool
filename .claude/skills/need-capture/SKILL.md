@@ -31,7 +31,7 @@ exact wording of every question. Per need it asks for:
 | `need_id` | `NEED-0001`, numbered within the capture | Ask the user if the project already has needs; otherwise start at `NEED-0001` and say so. |
 | `need_description` | The need in one sentence, plus where it came from | What they need to be able to do that they cannot today. End with the provenance in brackets: a timestamp, a section of notes, a document. |
 | `C0` | What should exist when this is done: `a` data, `b` tool or service, `c` answer, analysis or model | At least one. More than one is a bundle — see *Splitting*. |
-| `C2` | What happens today, and what this will make possible | Both halves: the current cost, and the decision or experiment it unblocks. |
+| `C2` | What happens today, and what this will make possible | **Two halves, and the field is wrong with only one.** The short form folded the old `C1` (what decision this supports) into `C2`, so it asks both the current cost *and* the decision, experiment or analysis it unblocks. A `C2` that only complains is half an answer: write the half you have and name the missing half as an open question. |
 | `C5` | One concrete acceptance check | Only if the source states something checkable. Do not invent one. |
 | `C6` | The tester, one name | Only a name actually offered. "Probably the PI" is not a name. |
 | `C7` | When it is needed and what happens if it slips | A date, milestone or campaign, and the consequence. |
@@ -39,11 +39,45 @@ exact wording of every question. Per need it asks for:
 | `F1` | Flags: `instrument`, `sharing`, `personal`, `agent`, `programme` | Tick only on evidence. Write every option with `true` or `false`, so a reviewer sees what was considered. |
 | `F2` | One line on any ticked flag | Leave empty when nothing is ticked. |
 | `raw_notes` | The part of the conversation this need came from | Verbatim where it matters. Also the place to record what was *not* established. |
-| `D0` / `S0` / `A0` | One paragraph of stream detail, only for the streams ticked in `C0` | Everything the delivery team already knows; the rest is asked at the specification step. |
+| `D0` / `S0` / `A0` | One paragraph of stream detail, only for the streams ticked in `C0` | Everything the delivery team already knows; the rest is asked at the specification step. **Producers and consumers belong here** — see below. |
 
 Capture-level fields (`project_id`, `project`, `portfolio_manager`, `mode`,
 `date`, `participants`) are the same in every file from one session. Set
 `mode: Agent`. Use the date of the conversation, not today.
+
+### Producers and consumers have no field of their own
+
+The long form asks `C4`: *who or what produces this, and who or what uses it?*
+The short form dropped the question but not the need for the answer, so when the
+source says who writes the data and who reads it, that sentence goes in two
+places:
+
+- **Into `D0` or `S0`**, as part of the stream paragraph. "The plate reader writes
+  the export, the postdoc reads it from a notebook" is exactly what `D0` and `S0`
+  are for.
+- **Into the flags**, because a producer or consumer is what most often decides
+  them. An instrument or robot at either end ticks `instrument`. Something that
+  runs without a person at either end ticks `agent`.
+
+Losing this is the most common way a short-form capture comes out thinner than
+the conversation was. If the source names a producer or a consumer and you have
+not written it down, you have dropped something.
+
+### What ticks a flag
+
+`F1` is five checkboxes with no question behind them, so use the long form's
+triggers rather than a general impression:
+
+| Flag | Tick it when |
+| --- | --- |
+| `instrument` | An instrument or robot produces or consumes the data — named in the conversation, not assumed from the field. |
+| `sharing` | External partners, publication, embargo, a licence or company data were raised. |
+| `personal` | Human samples or participant data. Never infer this; it must be stated. |
+| `agent` | Someone asked for this to run, or be read or written, without a person starting it. |
+| `programme` | The need comes from an externally funded programme or consortium. **This one is usually derivable**: if `portfolio_manager` is the external-programmes manager, it is a programme need — check rather than leaving it false. |
+
+Everything else stays `false`, written out, so a reviewer sees what was
+considered and rejected rather than what was never thought about.
 
 ## Procedure
 
@@ -77,6 +111,16 @@ Merge when two complaints are the same underlying need wearing different clothes
 A solution in disguise — "we need a shared spreadsheet", "we need Benchling to do
 X" — is not a need. Record the solution verbatim in `raw_notes`, and write the
 need as the question it answers.
+
+Getting from one to the other is the long form's `C3`: **why do you need that?**,
+asked again of each answer until the answers stop changing. The short form has no
+field for it because its output *is* `need_description`, but the method still
+applies when you read. Follow the ladder as far as the source goes — if the
+speaker says "we need a shared spreadsheet", then later "so I can see which
+strain came from which round", the second is the need and the first belongs in
+`raw_notes`. Where the source stops partway up, write the rung it reached and say
+in `raw_notes` that the question behind it was never asked. Do not climb a rung
+nobody said out loud.
 
 ### 3. Route each need with C0
 
@@ -159,6 +203,25 @@ above these answers* means a `# <key> — <question>` comment is missing.
 
 Add `--questionnaire` to print the DRS hand-off the app would export from the
 file, which is a good way to check that a need reads sensibly on its own.
+
+**The validator catches empty. Only you catch thin.** Every core question in the
+long form carries a probe for a vague answer, and those probes still work as a
+test when you cannot ask anybody anything:
+
+| Field | It is thin if it cannot answer |
+| --- | --- |
+| `need_description` | *If you had this tomorrow, what would you do next with it?* A description that cannot answer that is still a solution, not a need. |
+| `C2` | *How much time per week, or how many failed runs?* — and *which step is blocked today?* A cost with no size, or a complaint with no decision attached, is half an answer. |
+| `C5` | *What would you look at, on screen or in a file?* A check nobody could carry out is not a check. |
+| `C6` | *Who signs off before you rely on it?* A role is not a name. |
+| `C7` | *Is there a milestone, deliverable or campaign date?* A date with no consequence, or a consequence with no date, is half an answer. |
+| `C11` | *What would you be happy to leave for later?* |
+
+A thin answer is not an error and you do not delete it. Keep what the source
+said, and add the question it fails to a need's open questions in your report, so
+the follow-up asks for the half that is missing rather than re-asking the whole
+thing. An answer that reads as complete and is not costs the reviewer more than
+an empty one.
 
 ### 6. Report, and say what is missing
 
