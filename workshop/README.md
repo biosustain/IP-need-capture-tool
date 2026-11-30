@@ -9,6 +9,7 @@ branch, and the pipeline has fewer gaps than it did at breakfast.
 - [The menu](skill-menu.md) — nine pre-scoped skills to pick from
 - [Sample needs](sample-needs/) and [sample transcript](sample-transcript.md) — fictional, safe to share
 - [Skill scaffold](skill-template/) — `cp -r` and start
+- [Slides](slides/) — the deck, and the script that generates it
 - [CONTRIBUTING.md](../CONTRIBUTING.md) — branching, checks, pull requests
 
 ---
@@ -27,7 +28,7 @@ them. A skill *is* that writing-down.
 So the workshop is not "learn to use Claude Code". It is: take the stage you know
 best, and write down how you do it, precisely enough that it runs without you.
 
-## What good looks like by 16:30
+## What good looks like by the end
 
 Not a finished skill. A skill that:
 
@@ -150,6 +151,6 @@ list on the board and carry it into the close.
 - [ ] `workshop` branch pushed, repository public, issues enabled
 - [ ] Menu issues opened and labelled `skill` (`bash workshop/create-issues.sh`)
 - [ ] Demo rehearsed once end to end, including the app on `localhost:8000`
-- [ ] Slides exported and open
+- [ ] [Slides](slides/IP-retreat-workshop.pptx) open, presenter notes visible
 - [ ] Board or shared doc for picks and for the failures list
 - [ ] Your own repository clean and on `workshop` — you will be sharing the screen

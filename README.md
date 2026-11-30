@@ -511,8 +511,9 @@ main ───────────────── the live app. Only the 
 [`CONTRIBUTING.md`](CONTRIBUTING.md) has the branching model, the skill scaffold,
 what makes a good skill here and the five commands CI runs.
 [`workshop/`](workshop/) holds the retreat workshop: the plan, a setup checklist,
-a menu of nine pre-scoped skills, and a fictional sample transcript and sample
-needs that can be shared publicly because no real project is in them.
+a menu of nine pre-scoped skills, the slide deck, and a fictional sample
+transcript and sample needs that can be shared publicly because no real project
+is in them.
 
 ## License
 

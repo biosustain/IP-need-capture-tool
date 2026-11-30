@@ -54,7 +54,7 @@ git push -u origin HEAD:refs/heads/setup-check-$USER
 git push origin --delete setup-check-$USER
 ```
 
-If that fails, tell the organiser tonight rather than at 15:00 tomorrow — it
+If that fails, tell the organiser tonight rather than in the room tomorrow — it
 takes two minutes to fix in advance and ten minutes to fix in the room. If
 org access cannot be arranged, fork the repository and work from your fork.
 
