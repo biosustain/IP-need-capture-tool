@@ -10,17 +10,29 @@
 // when it decides whether to load the skill at all, so most rules here are
 // about the description rather than about the body.
 //
-// Errors are things that stop the skill loading or make it load under the wrong
-// name. Warnings are for the human reviewer: a skill can be merged with
-// warnings, but someone should have looked at them.
+// Errors are things that stop the skill loading, make it load under the wrong
+// name, or break the published Agent Skills spec. Warnings are for the human
+// reviewer: a skill can be merged with warnings, but someone should have looked
+// at them.
+//
+// The spec's limits are 1024 characters for `description` and 64 for `name`, and
+// the description may not contain angle brackets. Enforcement varies by tool --
+// Anthropic's own validator fails above the cap while some loaders accept it --
+// so this script treats them as errors to keep output portable.
 
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, basename, dirname, resolve } from 'node:path';
 
 const SKILLS_DIR = '.claude/skills';
-const MAX_DESCRIPTION = 1024; // the agent's budget for one skill's description
+const MAX_DESCRIPTION = 1024; // Agent Skills spec: characters, not bytes
 const MIN_DESCRIPTION = 60;   // shorter than this and nothing can route to it
+const MAX_NAME = 64;          // Agent Skills spec
 const MAX_LINES = 500;        // a skill nobody finishes reading is not a skill
+
+// Count code points, not UTF-16 units, so an emoji is one character -- and
+// never bytes, which is what `wc -c` would give you on an em dash.
+const chars = (s) => [...s].length;
+const words = (s) => (s.trim().match(/\S+/g) || []).length;
 
 let errors = 0;
 let warnings = 0;
@@ -74,6 +86,7 @@ function brokenLinks(body, skillDir) {
 
 function lint(dir) {
   const name = basename(dir);
+  const errorsBefore = errors;
   console.log(`\n${dir}`);
 
   const skillFile = join(dir, 'SKILL.md');
@@ -96,16 +109,24 @@ function lint(dir) {
     err(`frontmatter name is \`${fields.name}\` but the directory is \`${name}\` — they must match, or the skill loads under a name nobody invokes`);
   } else if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(fields.name)) {
     err(`\`${fields.name}\` is not a valid skill name — lowercase letters, digits and single hyphens only`);
+  } else if (chars(fields.name) > MAX_NAME) {
+    err(`name is ${chars(fields.name)} characters, over the ${MAX_NAME} limit`);
   }
 
   const d = fields.description;
   if (!d) {
     err('frontmatter has no `description` — this is what an agent reads to decide whether to load the skill');
   } else {
-    if (d.length > MAX_DESCRIPTION) {
-      err(`description is ${d.length} characters, over the ${MAX_DESCRIPTION} limit`);
-    } else if (d.length < MIN_DESCRIPTION) {
-      warn(`description is only ${d.length} characters — say what the skill does *and* when to use it, or nothing will route to it`);
+    if (chars(d) > MAX_DESCRIPTION) {
+      err(`description is ${chars(d)} characters, over the ${MAX_DESCRIPTION} limit`);
+    } else if (chars(d) < MIN_DESCRIPTION) {
+      warn(`description is only ${chars(d)} characters — say what the skill does *and* when to use it, or nothing will route to it`);
+    }
+    // Angle brackets are not allowed in a description, and an unreplaced <...>
+    // from the scaffold is the likeliest way one gets there.
+    const brackets = [...new Set(d.match(/<[^<>]{0,60}>|[<>]/g) || [])];
+    if (brackets.length) {
+      err(`description contains angle brackets, which the spec does not allow: ${brackets.slice(0, 3).join(' ')}${brackets.length > 3 ? ' …' : ''}. If that is a placeholder from the scaffold, it was never filled in.`);
     }
     if (!/\buse\b|\bwhenever\b|\bwhen\b/i.test(d)) {
       warn('description never says when to use the skill — add the phrasings a user would actually type');
@@ -128,7 +149,10 @@ function lint(dir) {
   const broken = brokenLinks(body, dir);
   for (const b of broken) warn(`link points at nothing: ${b}`);
 
-  if (errors === 0) note(`${lines.length} lines, description ${d ? d.length : 0} characters`);
+  if (errors === errorsBefore) {
+    note(`body ${lines.length} lines, ~${words(body)} words`);
+    note(`description ${chars(d || '')} characters, ~${words(d || '')} words`);
+  }
 }
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith('-'));

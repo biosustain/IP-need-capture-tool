@@ -93,9 +93,13 @@ node scripts/build-template-index.mjs # regenerate templates/index.json
 node scripts/validate-need-yaml.mjs workshop/sample-needs/*.yaml
 ```
 
-`lint-skills.mjs` **errors** mean the skill will not load, or will load under a
-name nobody invokes. **Warnings** are for the reviewer, and are often the right
-answer — but somebody should have read them.
+`lint-skills.mjs` **errors** mean the skill will not load, will load under a name
+nobody invokes, or breaks the Agent Skills spec — `description` over 1024
+characters, `name` over 64, or angle brackets left in the description, which is
+usually a `<placeholder>` from the scaffold that was never filled in.
+**Warnings** are for the reviewer, and are often the right answer — but somebody
+should have read them. It also prints the size of what you wrote, in lines, words
+and characters.
 
 If you edited anything in `templates/`, commit the regenerated
 `templates/index.json` along with it; CI fails if it is stale.

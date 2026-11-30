@@ -44,8 +44,11 @@ the skill actually does. It is the only text an agent reads when deciding whethe
 to use the skill at all, so it has to name the task, the words someone would
 actually type when they want it, and the neighbouring task it is *not* for.
 
-`node scripts/lint-skills.mjs` checks its length and warns when it has no
-boundary — but only a person can tell whether it would route.
+`node scripts/lint-skills.mjs` checks it against the Agent Skills spec — at most
+1024 characters, and no angle brackets, so it fails if a `<placeholder>` from
+this scaffold survived into the description. It warns when the description has no
+boundary, and prints what you wrote in lines, words and characters. Only a person
+can tell whether it would actually route.
 
 ## A worked example
 
