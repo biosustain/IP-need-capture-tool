@@ -11,7 +11,7 @@ node scripts/lint-skills.mjs .claude/skills/<your-skill>
 
 ## The five things only you can decide
 
-[`SKILL.md`](SKILL.md) is organised around them. They are general: they apply to
+This template [`SKILL.md`](SKILL.md) is organised around them. They are general: they apply to
 any task you would hand an agent, in this repository or anywhere else.
 
 | | The question | If you leave it blank |
