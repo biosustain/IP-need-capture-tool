@@ -42,7 +42,7 @@ either way.
 | [`workshop/README.md`](workshop/README.md) | The plan: run of show, the two checkpoints, and what "done" means. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Branching, the skill scaffold, and the five checks CI runs. |
 
-The deck is in [`workshop/slides/`](workshop/slides/).
+The [`slide deck`](https://dtudk.sharepoint.com/:p:/r/sites/InformaticsPlatform-StandardOffice/Delte%20dokumenter/Standards-Office_IP-retreat-workshop_slides.pptx?d=wc1230b33ed9f4a24a1bd6b34b28434f7&csf=1&web=1&e=SdSXum).
 
 ### What you are building
 
