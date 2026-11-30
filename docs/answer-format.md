@@ -1,0 +1,61 @@
+# Answer file format
+
+```yaml
+# Need Capture — short form
+template:
+  id: need-capture-short
+  title: Need Capture — short form
+  version: eb44510a            # hash of the template file (or front-matter `version`)
+  source: templates/need-capture-short.md
+meta:
+  app: ip-requirements-app     # the file format's id, not the repository's — unchanged by the rename
+  format_version: 1
+  exported_at: '2026-11-24T15:22:02.350Z'
+  submitted_at: '…'            # on submission
+  submitted_by: { name: …, email: … }
+answers:
+  capture_details:
+    project_id: P5.1
+    project: Cell factory engineering for a C4 chemical, Mission 1B
+    date: '2026-11-04'
+  needs:                                           # the repeated block, one entry per need
+    - need:
+        need_id: NEED-0001
+        C0: { a: true, b: false, c: false }        # checkbox list: option -> ticked
+        C5: Given a project, all runs' metadata under it are returned.
+        C6: Felix Weichselbaum
+      data_detail:                                 # only present when C0 includes a
+        D0: Which entities, how they are identified, and against which standard.
+```
+
+Two shapes this example does not show, because the short form has no question of either kind: a
+3+ column table exports as a list of row objects, and a `[A / B; note]` choice exports as
+`{ choice: …, note: … }`.
+
+Unanswered questions are exported as empty strings, so open items stay visible.
+
+A bulk export nests these same documents in a list, and adds who each one was:
+
+```yaml
+meta:
+  app: ip-requirements-app
+  format_version: 1
+  kind: need-capture-bundle
+  exported_at: '2026-11-27T09:14:51.002Z'
+  count: 2
+documents:
+  - template: { id: need-capture-short, … }
+    meta:
+      exported_at: '2026-11-27T09:14:51.002Z'
+      draft:                                       # restores the draft as it left
+        id: need-capture-short-mh2k8f0a1b
+        title: ''                                  # empty: the app names it from the answers
+        created_at: '2026-11-20T09:00:00.000Z'
+        updated_at: '2026-11-25T14:30:00.000Z'
+    answers: { … }
+  - …
+```
+
+---
+
+[← Back to the README](../README.md)
