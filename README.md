@@ -55,10 +55,16 @@ cp -r workshop/skill-template .claude/skills/<your-skill>
 node scripts/lint-skills.mjs .claude/skills/<your-skill>
 ```
 
-Read [`.claude/skills/need-capture/SKILL.md`](.claude/skills/need-capture/SKILL.md)
-before you write yours. It is the only skill here that has been used on real
-material, and it is the house style: a stated job, the contract as a table, a
-numbered procedure, and a *What not to do* section.
+The scaffold is built around the five things only a human can decide: **what the
+agent is given**, **the rules** you would apply that someone else would not, **the
+procedure**, **what it must not do and when it must stop and ask you**, and **how
+you will check it and what it must report**. Leave one blank and the agent decides
+it for you. [`workshop/skill-template/README.md`](workshop/skill-template/README.md)
+explains each.
+
+[`.claude/skills/need-capture/SKILL.md`](.claude/skills/need-capture/SKILL.md) is
+that frame filled in for one job, and the only skill here that has been used on
+real material. Read it for how much detail is enough.
 
 Three rules decide whether a skill is any good here — **the description is the
 routing decision**, **a skill stops at its own stage**, and **empty beats

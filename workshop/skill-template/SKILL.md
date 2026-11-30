@@ -1,68 +1,93 @@
 ---
 name: skill-template
-description: Replace this. Say what the skill does, what raw material it takes and what it produces, then the phrasings a user would actually type to ask for it, then the neighbouring task it is NOT for. This is the only text an agent reads when deciding whether to load the skill, so it carries the whole routing decision. Aim for 300-800 characters; the limit is 1024.
+description: Replace this before you ship. Say in one paragraph what the skill does, what it is given and what it produces, then the words someone would actually type when they want it, then the neighbouring task it is not for. This is the only text an agent reads when deciding whether to use a skill at all, so it carries the whole routing decision on its own. Aim for 300-800 characters; the hard limit is 1024.
 ---
+
+<!--
+  A skill is an instruction you would otherwise give a person out loud, every
+  time, written down once. Everything below is a prompt for you, the author:
+  replace every <...> and delete whatever your task does not need.
+
+  The five headings are the five things only a human can decide. If you cannot
+  fill one in, that is not a gap in the template — it is a decision you have not
+  made yet, and the agent will make it for you if you leave it blank.
+-->
 
 # <What this skill does>
 
-<One paragraph: the job, in plain words. Who runs it, on what, and what exists
-afterwards that did not exist before.>
+<One paragraph, addressed to the agent. The job in plain words: what it is
+handed, what it does with it, and what exists afterwards that did not exist
+before. Write it so that someone who has never done this task could tell whether
+a given request is this task or a different one.>
 
-**<The one rule that matters most.>** <The house rule for this pipeline is that
-an agent is a transcriber with judgement, not an author: everything in the output
-is traceable to the source, and an empty field named as an open question beats a
-plausible invention. State your stage's version of that rule here.>
+## 1. What you are given
 
-**This skill stops at <stage N>.** <Name the next stage and say that its job is
-not yours. A skill that drifts into the next stage is the main failure mode.>
-
-## What it takes
+<Be exact about what arrives and where from: a file path, a pasted transcript, a
+URL, the current working tree, an answer to a question you asked. Vagueness here
+is where agents start inventing.>
 
 | | |
 | --- | --- |
-| **In** | <files, format, where they come from> |
-| **Out** | <files, format, where they go, how they are named> |
+| **Given** | <what arrives, in what form> |
+| **Produces** | <what exists afterwards: files, where they go, how they are named> |
+| **Ask for, never assume** | <the inputs that cannot be guessed — names, dates, owners, thresholds, anything with a consequence in the real world> |
 
-## The form you are filling
+If <the required input> was not supplied, ask for it. Do not proceed from a
+summary, a filename, or a plausible guess at what was meant.
 
-<If the output has a fixed shape - a template, a schema, a YAML contract - link
-it here and say that it is the contract. Do not restate it from memory; link it,
-so it cannot drift.>
+## 2. The rules
 
-| Key | Question | Rule |
-| --- | --- | --- |
-| | | |
+<The judgement you would apply yourself, written down. Three to six of them.
+This is the part of a skill that is actually yours — anyone can describe a
+procedure, but these are what make the output yours rather than generic. Give
+each a reason: a rule without one gets dropped the first time it is
+inconvenient.>
 
-## Procedure
+- **<Rule, as an instruction.>** <Why, in one line.>
+- **<Rule.>** <Why.>
+- **<Rule.>** <Why.>
 
-### 1. Read the whole source first
+## 3. Procedure
 
-<Why: people circle back. The check for the thing described in minute 3 often
-arrives in minute 40.>
+### 1. <Gather everything before you start producing>
 
-If no source was supplied, ask for it. Do not proceed from a one-line summary.
+<Most tasks have a step that is tempting to skip and expensive to skip. Name it
+and say why it comes first.>
 
 ### 2. <...>
 
-### 3. Validate before you hand anything over
+### 3. <...>
 
-```bash
-node scripts/<your-validator>.mjs <output>
+## 4. What not to do, and when to stop and ask
+
+<Two different things, and both matter. A prohibition says never. A handover says
+this one is not yours to decide.>
+
+**Never:**
+
+- Do not invent <the thing this task is tempted to invent>. <What to do instead
+  — usually: leave it empty and name it as an open question.>
+- Do not do <the adjacent task that belongs to someone else>. <Its telltale sign,
+  so the agent can catch itself mid-sentence.>
+- Do not <tidy the output to look better than the input was> — <merging to look
+  neat, splitting to look thorough, smoothing over a contradiction in the source>.
+
+**Stop and ask a person when:**
+
+- <the input is ambiguous in a way that changes the answer>
+- <the action is hard to undo, or visible outside this repository>
+- <the decision is one a named human owns>
+
+## 5. How to check it worked, and what to report
+
+<One concrete, observable check. Prefer something a script or a command can
+decide; if that is not possible, make it something a reader can confirm in under
+a minute. "It looks right" is not a check.>
+
+```
+<the command, or the thing a reader should be able to do with the output>
 ```
 
-<Every skill here produces something a script can check. If yours does not have
-one yet, say so and open an issue - a reviewer reading YAML by eye is a reviewer
-who stops reviewing.>
-
-### 4. Report, and say what is missing
-
-In your reply: one line per thing produced, then the open questions this leaves.
-Be direct about what cannot be closed without going back to a person.
-
-## What not to do
-
-- Do not invent <the fields your stage is tempted to invent>. Empty is a valid answer.
-- Do not do <the next stage's job>. If you catch yourself writing <its telltale
-  phrase>, you have skipped a step that belongs to someone else.
-- Do not <the tidying-up temptation: merging to look neat, splitting to look thorough>.
-- Do not drop something because it is vague. Capture it and name the gap.
+In your reply, say what you produced and where it went. Then say **what is
+missing or uncertain**, and what you would need from a person to close it. A
+report that only lists successes is a report that hides the gaps.

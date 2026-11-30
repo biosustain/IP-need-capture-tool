@@ -53,9 +53,14 @@ is the instructions the agent follows.
 ```
 
 1. Copy the scaffold: `cp -r workshop/skill-template .claude/skills/<your-skill>`
-2. Read [`.claude/skills/need-capture/SKILL.md`](.claude/skills/need-capture/SKILL.md)
-   first. It is the house style: a stated job, a table of the fields, a numbered
-   procedure, and a *What not to do* section.
+2. Work through its five headings — what the agent is given, the rules, the
+   procedure, what it must not do and when it must stop and ask, and how the
+   result is checked and reported. They are the decisions only a human can make;
+   [`workshop/skill-template/README.md`](workshop/skill-template/README.md)
+   explains each one and what happens when you skip it.
+   [`.claude/skills/need-capture/SKILL.md`](.claude/skills/need-capture/SKILL.md)
+   is the same frame filled in for one job, and the only skill here that has been
+   run on real material.
 3. Write the `description` last, once you know what the skill actually does. It
    is the only text an agent sees when deciding whether to load the skill, so it
    must name the task **and** the phrasings a user would type **and** the
