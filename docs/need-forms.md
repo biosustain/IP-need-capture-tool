@@ -1,0 +1,38 @@
+# Two need forms: short and long
+
+The same need can be captured with either of two templates. They share question IDs, so a file from
+one is readable beside a file from the other, and both export the same `questionnaire.yaml`.
+
+| | **Need Capture — short form** | **Need Capture - long form** |
+| --- | --- | --- |
+| File | `templates/need-capture-short.md` | `templates/need-capture-template.md` |
+| Questions per need | 11, plus one paragraph per stream selected | about 45 |
+| Fits on | one screen | eleven steps |
+| Use it | for most captures, and for anything an agent drafts | when a stream reviewer is in the room and the detail is being settled there and then |
+
+**What the short form asks per need.** `need_id` and `need_description` (the need in one sentence,
+with where it came from), `C0` routing, `C2` what happens today and what this unblocks, `C5` one
+acceptance check, `C6` the tester, `C7` when it is needed and what happens if it slips, `C11` what
+is out of scope, `F1` five flags, `F2` one line on any flag that is ticked, and `raw_notes`. Each
+stream ticked in `C0` adds one paragraph: `D0`, `S0` or `A0`.
+
+**What it drops, and where that work goes instead.**
+
+| Dropped | Why |
+| --- | --- |
+| `C1` (what decision this supports) | folded into `C2`, which now asks for the cost today *and* what it unblocks — one field, both halves of the rationale |
+| `C3` (why do you need that) | that is the need itself; it is `need_description`, not a separate answer |
+| `C8` (who else needs the same thing) | CI already posts the five nearest requirements and capabilities on every new requirement, and does it better than recall does. The portfolio manager adds `source_projects` at triage. |
+| `C9`, `C10` (agent access, DBTL and lifecycle stages) | classification the DRS drafting agent proposes and the portfolio manager confirms. `C9` survives as one flag in `F1`. |
+| `C4` (producers and consumers) | belongs with the stream detail; answer it in `D0` or `S0` where it is actually used |
+| Modules D, S, A — 20 questions | collapsed to one paragraph each. The 20 questions are specification detail: they are asked at phase 2 by the team that will deliver the thing, not at capture by someone who does not yet know which team that is. |
+| Instruments, Sharing and IP, Personal data, Automation, External programme — 18 questions | collapsed to five checkboxes (`F1`) plus one line (`F2`). The flag is what has to be known early, because it changes who must be in the room; the detail follows the flag. |
+| `session_notes` | the short form captures one need per file, so the session record has nowhere to live. Use the long form for a whole-interview archive. |
+
+The cost of the short form is real and worth stating: a capture that stops at eleven questions
+leaves more for the specification step, so it needs a stream reviewer later rather than earlier. In
+exchange, a need fits on one screen, which is what makes reviewing twenty of them possible.
+
+---
+
+[← Back to the README](../README.md)
