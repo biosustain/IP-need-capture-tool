@@ -47,8 +47,13 @@ scripts/build-template-index.mjs   regenerates templates/index.json
 scripts/validate-need-yaml.mjs     checks a need file before it is opened in the app
 scripts/test-bundle.mjs            checks the bulk export/import bundle format
 scripts/test-sort.mjs              checks the start page's ordering
+scripts/lint-skills.mjs            checks an agent skill's frontmatter, size and links
 .claude/skills/need-capture/       agent skill: free text -> one need file per need
+.claude/skills/meeting-audio-notes/  agent skill: a recording -> summary, decisions, actions
+workshop/                    retreat workshop: plan, setup, skill menu, sample needs
+CONTRIBUTING.md              branching, the skill scaffold, and the checks CI runs
 .github/workflows/pages.yml  deploys the site to GitHub Pages
+.github/workflows/checks.yml tests, skill lint and need validation on pull requests
 LICENSE                      MIT
 ```
 
@@ -490,6 +495,24 @@ commented, so it can be read end to end in one sitting — about 1,300 lines of 
 four modules.
 
 If you change it, you are under no obligation to keep using an AI to do so ;)
+
+## Contributing
+
+The web app lives on `main` and deploys to GitHub Pages on every push there. The
+agent skills are developed on a long-lived `workshop` branch and merged into
+`main` in batches, so work on a skill can never change the live site.
+
+```
+main ───────────────── the live app. Only the maintainer merges here.
+  └─ workshop ──────── agent skills. Target this with your pull request.
+       └─ skill/<name>
+```
+
+[`CONTRIBUTING.md`](CONTRIBUTING.md) has the branching model, the skill scaffold,
+what makes a good skill here and the five commands CI runs.
+[`workshop/`](workshop/) holds the retreat workshop: the plan, a setup checklist,
+a menu of nine pre-scoped skills, and a fictional sample transcript and sample
+needs that can be shared publicly because no real project is in them.
 
 ## License
 

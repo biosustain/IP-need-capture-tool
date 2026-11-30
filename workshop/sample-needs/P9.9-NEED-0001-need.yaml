@@ -1,0 +1,89 @@
+# Need Capture — short form
+# Drafted by the need-capture skill from: Kick-off interview, P9.9, 2026-11-18.
+# One need per file. Comments carry the question; the app ignores them.
+# FICTIONAL. Invented for the workshop; no real project, person or instrument.
+template:
+  id: need-capture-short
+meta:
+  app: ip-requirements-app
+  format_version: 1
+  mode: agent
+  source: Kick-off interview transcript, P9.9, 2026-11-18 (fictional)
+  drafted_at: '2026-11-18'
+answers:
+  capture_details:
+    # project_id — Project ID
+    project_id: P9.9
+    # project — Project
+    project: Strain stability screening, Mission 9 (fictional)
+    # portfolio_manager — Portfolio manager
+    portfolio_manager: R. Halvorsen (missions portfolio)
+    # mode — Mode
+    mode: Agent
+    # date — Date
+    date: '2026-11-18'
+    # participants — Participants
+    participants: J. Okonkwo (project lead), R. Halvorsen (portfolio manager)
+  needs:
+    - need:
+        # need_id — Need ID
+        need_id: NEED-0001
+        # need_description — The need, in one sentence
+        need_description: >-
+          A plate-reader export that says which strain and which medium each well held, so a
+          run can be read six months later without the person who ran it. [08:12–11:40]
+        # C0 — When this is done, what should exist that does not exist today?
+        #     a = Data captured or described in a standard way
+        #     b = A tool, service or connection
+        #     c = An answer, analysis or model
+        C0: { a: true, b: false, c: false }
+        # C2 — What happens today, and what will this make possible?
+        C2: >-
+          Today the exported CSV has well IDs and OD values and nothing else; the strain-to-well
+          mapping lives in whatever spreadsheet the operator made that morning, named by date.
+          Two runs from August cannot be compared because nobody can say what was in B7. With
+          the mapping travelling in the export, any run can be re-read and runs can be pooled
+          across campaigns. [08:12–09:50, 10:30–11:40]
+        # C5 — How will you know it works? One concrete check.
+        C5: >-
+          Take an export from a run nobody present worked on, and name the strain and medium in
+          every well from the file alone. [11:05–11:40]
+        # C6 — Who on your side will test it?
+        C6: J. Okonkwo
+        # C7 — When do you need it, and what happens if it slips?
+        C7: >-
+          Before the February screening campaign. If it slips, that campaign produces another
+          900 plates that have to be reconstructed by hand later, or thrown away. [12:02–12:40]
+        # C11 — What is explicitly out of scope?
+        C11: >-
+          The HPLC and the flow cytometer. Plate reader only for now — the others were raised
+          and deferred to a later conversation. [13:10–13:28]
+        # F1 — Does any of this apply?
+        #     instrument = An instrument or robot produces or consumes the data
+        #     sharing = External partners, publication, embargo or company data
+        #     personal = Human samples or participant data
+        #     agent = An agent should be able to trigger, read or write this without a person
+        #     programme = This comes from an externally funded programme or consortium
+        F1: { instrument: true, sharing: false, personal: false, agent: false, programme: false }
+        # F2 — Anything the boxes above need in one line?
+        F2: >-
+          The plate reader writes the export itself; whatever carries the mapping has to survive
+          that instrument's own file format.
+        # raw_notes — Notes for this need
+        raw_notes: |
+          "The machine gives you a CSV with well IDs and numbers. That's it. The plate map is in
+          whatever spreadsheet the person made that morning, usually called plate_map_final_v2."
+
+          "We had two runs in August that we genuinely cannot compare, because nobody can tell me
+          what was in B7."
+
+          Never established: whether the plate reader software can carry a custom field at all, or
+          whether the mapping has to sit in a second file beside the export. Nobody in the room
+          knew. This is the first thing to find out.
+      data_detail:   # only when C0 includes a
+        # D0 — What is being described, and against what?
+        D0: >-
+          A plate-reader run: plate, well, strain identifier, medium, timepoint, OD. No standard
+          named by the project; they said "whatever you already use for the other missions".
+          Strain identifiers currently come from the group's own numbering, not the registry.
+          [09:50–10:30]

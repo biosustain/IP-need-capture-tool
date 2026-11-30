@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How to contribute
+    url: https://github.com/biosustain/IP-need-capture-tool/blob/workshop/CONTRIBUTING.md
+    about: Branching, the skill scaffold, and the checks CI runs.

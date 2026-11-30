@@ -1,0 +1,42 @@
+# Glossary for meeting transcription. Copy to glossary.txt (next to your audio, e.g. in
+# /Users/dinghe/Project/whisper/) and edit.
+#
+# [core]  (also the default for lines before any header)
+#     Always sent to Whisper as a spelling hint. Keep it SHORT (about 25 terms): Whisper only
+#     reads the last ~220 tokens of its prompt.
+# [other-topic]
+#     Sent to Whisper only when you ask:  --topics tools,org
+#     This is where the glossary can grow without limit.
+# wrong => right
+#     Replaces that wording in the finished transcript. Applied from EVERY section, always,
+#     with no size limit. Use only for mistakes that are never legitimate in your meetings.
+#
+# Claude also reads the WHOLE file when writing the notes, so every term helps even when it
+# is not sent to Whisper.
+
+[core]
+DNA Foundry
+Pre-Pilot Plant
+PPP
+ALE
+Ambr
+Pioreactor
+Benchling
+Data Catalog
+Nextflow
+
+[tools]
+Obsidian
+Anthropic
+Claude
+PREFER
+
+[org]
+BioFoundry
+
+[fixes]
+Danae Foundry => DNA Foundry
+bench link => Benchling
+data cutoff => Data Catalog
+mixed flow => Nextflow
+Entropic => Anthropic

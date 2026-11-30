@@ -1,0 +1,49 @@
+name: Checks
+
+on:
+  push:
+    branches: [workshop]
+  pull_request:
+    branches: [workshop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Lint agent skills
+        run: node scripts/lint-skills.mjs
+
+      - name: Bundle format
+        run: node scripts/test-bundle.mjs
+
+      - name: Start page ordering
+        run: node scripts/test-sort.mjs
+
+      - name: Validate the sample needs
+        run: |
+          node scripts/validate-need-yaml.mjs \
+            workshop/sample-needs/*.yaml \
+            .claude/skills/need-capture/example-need.yaml
+
+      - name: templates/index.json is up to date
+        run: |
+          node scripts/build-template-index.mjs
+          if ! git diff --quiet -- templates/index.json; then
+            echo "::error file=templates/index.json::templates/index.json is stale. Run 'node scripts/build-template-index.mjs' and commit the result."
+            git --no-pager diff -- templates/index.json
+            exit 1
+          fi

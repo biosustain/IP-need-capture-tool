@@ -1,0 +1,94 @@
+# Need Capture — short form
+# Drafted by the need-capture skill from: Kick-off interview, P9.9, 2026-11-18.
+# One need per file. Comments carry the question; the app ignores them.
+# FICTIONAL. Invented for the workshop; no real project, person or instrument.
+template:
+  id: need-capture-short
+meta:
+  app: ip-requirements-app
+  format_version: 1
+  mode: agent
+  source: Kick-off interview transcript, P9.9, 2026-11-18 (fictional)
+  drafted_at: '2026-11-18'
+answers:
+  capture_details:
+    # project_id — Project ID
+    project_id: P9.9
+    # project — Project
+    project: Strain stability screening, Mission 9 (fictional)
+    # portfolio_manager — Portfolio manager
+    portfolio_manager: R. Halvorsen (missions portfolio)
+    # mode — Mode
+    mode: Agent
+    # date — Date
+    date: '2026-11-18'
+    # participants — Participants
+    participants: J. Okonkwo (project lead), R. Halvorsen (portfolio manager)
+  needs:
+    - need:
+        # need_id — Need ID
+        need_id: NEED-0002
+        # need_description — The need, in one sentence
+        need_description: >-
+          A way for the postdoc's analysis to fetch a run by its identifier instead of being
+          handed a folder over chat. [19:44–23:05]
+        # C0 — When this is done, what should exist that does not exist today?
+        #     a = Data captured or described in a standard way
+        #     b = A tool, service or connection
+        #     c = An answer, analysis or model
+        C0: { a: true, b: true, c: false }
+        # C2 — What happens today, and what will this make possible?
+        C2: >-
+          Today the operator zips a folder and sends it over chat, and the postdoc re-runs the
+          notebook by hand against a local copy. Nobody can say afterwards which copy a figure
+          came from. With a fetch by identifier, the analysis is reproducible and can be run
+          unattended after each campaign instead of once at the end. [19:44–21:30]
+        # C5 — How will you know it works? One concrete check.
+        C5: ''
+        # C6 — Who on your side will test it?
+        C6: L. Freitas
+        # C7 — When do you need it, and what happens if it slips?
+        C7: >-
+          "Useful before February, not fatal." No consequence stated if it slips past the
+          campaign. [23:40–23:55]
+        # C11 — What is explicitly out of scope?
+        C11: >-
+          Writing results back. Read-only was agreed in the room; anything that writes was
+          pushed to a later conversation. [22:40–23:05]
+        # F1 — Does any of this apply?
+        #     instrument = An instrument or robot produces or consumes the data
+        #     sharing = External partners, publication, embargo or company data
+        #     personal = Human samples or participant data
+        #     agent = An agent should be able to trigger, read or write this without a person
+        #     programme = This comes from an externally funded programme or consortium
+        F1: { instrument: false, sharing: false, personal: false, agent: true, programme: false }
+        # F2 — Anything the boxes above need in one line?
+        F2: >-
+          They want the analysis to run after each campaign without a person starting it, which
+          makes the fetch something an agent calls rather than a person.
+        # raw_notes — Notes for this need
+        raw_notes: |
+          "Right now Mads zips the folder and sends it to me on Teams. I unzip it, I re-run the
+          notebook, and three months later I cannot tell you which zip the figure came from."
+
+          "It just needs to read. Nothing writes back. Let's not open that today." — agreed by
+          both, which is why C11 says read-only.
+
+          Never established: what a run identifier even is here. There is no identifier today —
+          runs are known by date and operator. This need may depend on NEED-0001 settling that
+          first; they are written separately because they have different testers.
+
+          No acceptance check was offered. The question was asked at 23:05 and the answer was
+          "I'd just know, wouldn't I" — which is not a check. Left empty deliberately.
+      data_detail:   # only when C0 includes a
+        # D0 — What is being described, and against what?
+        D0: >-
+          A run needs an identifier that is stable and sayable out loud, so that a figure can
+          cite it. Nothing exists today; no scheme was proposed in the room. [21:30–22:40]
+      software_detail:   # only when C0 includes b
+        # S0 — Who uses it, how do they reach it, and what must it connect to?
+        S0: >-
+          One postdoc (L. Freitas) from a Python notebook, and later an unattended job after each
+          campaign. Must reach wherever the plate-reader exports end up once NEED-0001 is
+          settled. No preference stated between a REST call and a mounted path; they said "I do
+          not care, as long as it is the same every time". [21:30–23:05]

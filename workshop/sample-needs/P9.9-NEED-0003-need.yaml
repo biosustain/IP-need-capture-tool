@@ -1,0 +1,86 @@
+# Need Capture — short form
+# Drafted by the need-capture skill from: Kick-off interview, P9.9, 2026-11-18.
+# One need per file. Comments carry the question; the app ignores them.
+# FICTIONAL. Invented for the workshop; no real project, person or instrument.
+template:
+  id: need-capture-short
+meta:
+  app: ip-requirements-app
+  format_version: 1
+  mode: agent
+  source: Kick-off interview transcript, P9.9, 2026-11-18 (fictional)
+  drafted_at: '2026-11-18'
+answers:
+  capture_details:
+    # project_id — Project ID
+    project_id: P9.9
+    # project — Project
+    project: Strain stability screening, Mission 9 (fictional)
+    # portfolio_manager — Portfolio manager
+    portfolio_manager: R. Halvorsen (missions portfolio)
+    # mode — Mode
+    mode: Agent
+    # date — Date
+    date: '2026-11-18'
+    # participants — Participants
+    participants: J. Okonkwo (project lead), R. Halvorsen (portfolio manager)
+  needs:
+    - need:
+        # need_id — Need ID
+        need_id: NEED-0003
+        # need_description — The need, in one sentence
+        need_description: >-
+          Some way to tell whether a strain has drifted between the first and the twentieth
+          passage, rather than arguing about it from plots. [31:20–34:02]
+        # C0 — When this is done, what should exist that does not exist today?
+        #     a = Data captured or described in a standard way
+        #     b = A tool, service or connection
+        #     c = An answer, analysis or model
+        C0: { a: false, b: false, c: true }
+        # C2 — What happens today, and what will this make possible?
+        C2: >-
+          Today two people look at the same growth curves and disagree about whether a strain
+          has drifted, and the disagreement is settled by whoever is more senior. A stated
+          method would let the February campaign drop unstable lines early instead of carrying
+          them to the end. [31:20–33:10]
+        # C5 — How will you know it works? One concrete check.
+        C5: ''
+        # C6 — Who on your side will test it?
+        C6: ''
+        # C7 — When do you need it, and what happens if it slips?
+        C7: ''
+        # C11 — What is explicitly out of scope?
+        C11: >-
+          Not a prediction of which strains will drift. They were explicit that they want to
+          detect it after the fact, not forecast it. [33:40–34:02]
+        # F1 — Does any of this apply?
+        #     instrument = An instrument or robot produces or consumes the data
+        #     sharing = External partners, publication, embargo or company data
+        #     personal = Human samples or participant data
+        #     agent = An agent should be able to trigger, read or write this without a person
+        #     programme = This comes from an externally funded programme or consortium
+        F1: { instrument: false, sharing: false, personal: false, agent: false, programme: false }
+        # F2 — Anything the boxes above need in one line?
+        F2: ''
+        # raw_notes — Notes for this need
+        raw_notes: |
+          "Honestly it comes down to two people looking at the same curves and disagreeing, and
+          then whoever is more senior wins."
+
+          "We are not trying to predict it. We want to know it happened."
+
+          This need is the least settled thing in the conversation. Nobody named a tester, nobody
+          named a date, and when asked what "drifted" means numerically the answer was "that is
+          sort of what we are asking you". The question of what counts as drift is the need.
+
+          Deliberately left empty: C5, C6, C7. A specification written from this file without
+          going back to the project team would be invention. The follow-up questions are:
+          what measurement decides drift, who signs off that the method is right, and is this
+          wanted before February or after.
+      analysis_detail:   # only when C0 includes c
+        # A0 — What is the question, what goes in, and what comes out?
+        A0: >-
+          Question: has this strain changed between passage 1 and passage 20? In: the passage
+          series growth curves for one strain. Out: not stated — "a number, or a yes/no, we do
+          not know yet". No method, threshold or statistic was proposed by either side.
+          [32:10–34:02]

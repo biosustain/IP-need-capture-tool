@@ -4,4 +4,9 @@ node_modules/
 _site/
 .venv/
 .local-assets/
-.claude/
+
+# Claude Code. Skills are part of this repository and are reviewed like code,
+# so they are tracked; everything else under .claude/ is personal to one machine.
+.claude/*
+!.claude/skills/
+.claude/skills/*/.DS_Store

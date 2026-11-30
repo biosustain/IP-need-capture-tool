@@ -1,0 +1,66 @@
+name: Skill proposal
+description: Propose an agent skill for one stage of the needs-to-capabilities pipeline
+title: "skill: "
+labels: ["skill"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One skill, one stage. If it spans two stages, it is two issues.
+        See [CONTRIBUTING.md](../blob/workshop/CONTRIBUTING.md).
+
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Pipeline stage
+      options:
+        - "0 - Raise"
+        - "1 - Need capture"
+        - "2 - Specify (DRS)"
+        - "3 - Check and link"
+        - "4 - Triage and route"
+        - "5 - Deliver"
+        - "6 - Validate / Register"
+        - "7 - Measure"
+    validations:
+      required: true
+
+  - type: textarea
+    id: job
+    attributes:
+      label: The job
+      description: What does this skill do, in one or two sentences?
+    validations:
+      required: true
+
+  - type: input
+    id: takes
+    attributes:
+      label: Takes
+      placeholder: "e.g. a directory of *-need.yaml files"
+    validations:
+      required: true
+
+  - type: input
+    id: produces
+    attributes:
+      label: Produces
+      placeholder: "e.g. one DRS Markdown document per need, in drs/"
+    validations:
+      required: true
+
+  - type: textarea
+    id: boundary
+    attributes:
+      label: What it must not do
+      description: The neighbouring stage's job it stops short of, and anything it must never invent.
+    validations:
+      required: true
+
+  - type: textarea
+    id: done
+    attributes:
+      label: How we will know it works
+      description: One concrete check. The same standard this repository asks of a need's C5.
+    validations:
+      required: true
