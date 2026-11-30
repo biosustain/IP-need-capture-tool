@@ -12,8 +12,9 @@ Everything else (`scripts/`, `README.md`, `.github/`) is shared.
 ## Branches
 
 ```
-main       ← the live app. Pushing here deploys to GitHub Pages. Protected by habit:
-           ← only the maintainer merges into it.
+main       ← the live app. Merging here deploys to GitHub Pages. Protected by the
+           ← "Protect main" ruleset: pull request plus one approving review,
+           ← no direct pushes, no force pushes, no deletion.
   │
   └─ workshop          ← long-lived integration branch for agent skills.
        ├─ skill/<name>       one skill, one branch, one pull request

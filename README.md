@@ -77,11 +77,24 @@ They carry a deliberate gradient of gaps. `P9.9-NEED-0003` has **no acceptance
 check, no tester and no date** — run your skill on it. If it produces one of
 those, the rule that stops it is the most valuable thing you will write.
 
-### The one rule that protects the live app
+### What protects the live app, and what does not
 
-**Target `workshop` with your pull request, never `main`.** The Pages workflow
-runs on a push to `main` and nothing else, so nothing merged here can change the
-live site. Experiment freely.
+**Target `workshop` with your pull request, never `main`.** Two things stand
+between your branch and the live site:
+
+- The Pages workflow runs on a push to `main` and nothing else, so nothing merged
+  into `workshop` can change what a client sees.
+- `main` is protected by the **Protect main** ruleset: no direct pushes, no force
+  pushes, and every change needs a pull request with one approving review. Aim at
+  `main` by accident and GitHub refuses it.
+
+So experiment freely.
+
+**`workshop` itself carries no ruleset.** Your pull request into it merges without
+waiting for an approval, which is deliberate — it is what lets your skill land
+during the session rather than next week. It also means you *could* push straight
+to `workshop`. Please don't: the pull request is where the review happens, and the
+review is most of the value.
 
 <!-- workshop-banner:end -->
 
@@ -591,15 +604,29 @@ If you change it, you are under no obligation to keep using an AI to do so ;)
 
 ## Contributing
 
-The web app lives on `main` and deploys to GitHub Pages on every push there. The
-agent skills are developed on a long-lived `workshop` branch and merged into
+The web app lives on `main` and deploys to GitHub Pages on every merge into it.
+The agent skills are developed on a long-lived `workshop` branch and merged into
 `main` in batches, so work on a skill can never change the live site.
 
 ```
-main ───────────────── the live app. Only the maintainer merges here.
+main ───────────────── the live app. Protected: pull request plus one approving
+  │                    review, no direct pushes, no force pushes, no deletion.
   └─ workshop ──────── agent skills. Target this with your pull request.
        └─ skill/<name>
 ```
+
+**`main` is governed by the [Protect main ruleset](https://github.com/biosustain/IP-need-capture-tool/rules/28151548).**
+Updates and deletions are restricted, force pushes are blocked, and every pull
+request needs one approving review. Two details to know: a commit GitHub cannot
+attribute to a user account — which covers most agent-written work — needs an
+approval beyond that one, and repository admins can bypass the whole ruleset.
+Since it requires no status check, that single review is the only gate `main` has.
+
+**`workshop` carries no ruleset at all.** Pull requests into it merge without an
+approval, which is what makes it usable inside a 90-minute session. One skill,
+one branch, one pull request is a convention held up by review and by
+[`CONTRIBUTING.md`](CONTRIBUTING.md), not by GitHub — so it is on us, not on a
+rule, to keep two people off the same skill.
 
 [`CONTRIBUTING.md`](CONTRIBUTING.md) has the branching model, the skill scaffold,
 what makes a good skill here and the five commands CI runs.
