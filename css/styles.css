@@ -113,9 +113,12 @@ h1:focus { outline: none; }
 
 /* bulk export / import */
 .q-pick { flex: none; width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; margin: 0; }
-.bulk-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 2px 20px 10px 2px; }
+.bulk-bar { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; padding: 2px 20px 10px 2px; }
 .bulk-select { display: flex; align-items: center; gap: 9px; font-size: .88rem; color: var(--muted); cursor: pointer; }
 .bulk-select input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+.bulk-sort { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin-right: auto; }
+.bulk-sort .btn { color: var(--muted); }
+.bulk-sort .btn:hover { color: var(--ink); }
 .bulk-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .btn.disabled { opacity: .5; }
 .btn.danger { color: var(--error); border-color: color-mix(in srgb, var(--error) 35%, var(--line-strong)); }
@@ -157,6 +160,8 @@ details.menu > summary::-webkit-details-marker { display: none; }
 .menu-item { text-align: left; background: none; border: 0; font: inherit; font-size: .92rem; color: var(--ink); padding: 8px 10px; border-radius: 6px; cursor: pointer; }
 .menu-item:hover { background: var(--surface-2); }
 .menu-item.danger { color: var(--error); }
+.menu-item.current { font-weight: 650; }
+.menu-item.current::after { content: ' \2713'; color: var(--accent); }
 
 /* questionnaire */
 .form-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 40px; align-items: start; }

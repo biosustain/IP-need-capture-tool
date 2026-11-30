@@ -18,6 +18,8 @@ The app is the first step of a two-stage workflow — see
   it to.
 - **Export, import and delete in bulk** – tick the questionnaires in this browser and move them all
   as one bundle file, bring them back the same way, or clear them out together.
+- **Sort the list** – order what is in progress by last saved, date started, need ID, name or how
+  much is answered. The choice is remembered in this browser.
 
 Everything runs in the browser. There is no server, no account and no network call beyond loading
 the site itself: answers never leave the client's machine until they choose to send the file.
@@ -35,6 +37,7 @@ index.html, css/, js/        the app
   js/markdown.js             Markdown parser (no dependencies)
   js/template.js             Markdown template -> questionnaire model
   js/answers.js              answer model, YAML/JSON/Markdown export, import
+  js/sort.js                 ordering the start page's list (pure, no DOM)
   js/app.js                  views and routing
 assets/bright-mark.png       BRIGHT Biofoundry mark (favicon + header)
 vendor/js-yaml.mjs           js-yaml 4.2.0
@@ -43,6 +46,7 @@ templates/                   needs statement (served) + specification shape + ge
 scripts/build-template-index.mjs   regenerates templates/index.json
 scripts/validate-need-yaml.mjs     checks a need file before it is opened in the app
 scripts/test-bundle.mjs            checks the bulk export/import bundle format
+scripts/test-sort.mjs              checks the start page's ordering
 .claude/skills/need-capture/       agent skill: free text -> one need file per need
 .github/workflows/pages.yml  deploys the site to GitHub Pages
 LICENSE                      MIT
@@ -61,6 +65,7 @@ on `file://`.
 
 ```bash
 node scripts/test-bundle.mjs            # bundle format: round trip and import planning
+node scripts/test-sort.mjs              # ordering of the start page's list
 ```
 
 ## Publish on GitHub Pages
@@ -98,6 +103,13 @@ template's filename without `.md`, as listed in [`templates/index.json`](templat
 The start page lists everything **In progress**, newest first, and **Start** on a template card
 always begins a new one — so the same questionnaire can be filled in separately for Project A and
 Project B without the two colliding.
+
+**Sorting.** The bar above the list orders it by **last saved** (the default, newest first), **date
+started**, **need ID**, **name**, or **how much is answered**. Need IDs sort the way they are
+written rather than as plain text, so `NEED-2` comes before `NEED-10`; a capture with no need ID or
+no name sorts to the bottom whichever way the list points, rather than filling the top with blanks.
+The second button reverses the current order, as does picking the sort you are already on. The
+choice is kept in this browser under `ipreq.sort`, so the list comes back in the order you left it.
 
 Each is labelled automatically from its first answered question (usually the project name) and can
 be renamed from the `⋯` menu, on the start page or in the questionnaire toolbar. The same menu
