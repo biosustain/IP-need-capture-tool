@@ -48,7 +48,13 @@ https://github.com/$REPO/blob/workshop/workshop/skill-menu.md#$anchor
 
 ## To take it
 
-1. Comment here so nobody doubles up.
+1. **Comment here and assign yourself.** One issue, one owner. If somebody has
+   already claimed it, take another or file your own with **New issue → Skill
+   proposal** — the menu is a starting point, not a closed list.
+   Pairing is welcome: two people, one branch, one pull request. Two people
+   working this issue *separately* is the thing to avoid — you will either
+   collide on the same file or, worse, merge two skills that do the same job
+   under different names, and the agent will route ambiguously between them.
 2. \`git checkout workshop && git pull && git checkout -b skill/<name>\`
 3. \`cp -r workshop/skill-template .claude/skills/<name>\`
 4. \`node scripts/lint-skills.mjs .claude/skills/<name>\`
