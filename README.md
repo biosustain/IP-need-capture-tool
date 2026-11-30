@@ -71,7 +71,7 @@ Three rules decide whether a skill is any good here:
 [`workshop/sample-needs/`](workshop/sample-needs/) and
 [`workshop/sample-transcript.md`](workshop/sample-transcript.md) invent a project,
 the people and the instruments, so they sit in a public repository with no client
-data in them. The real captures stay in `.local-assets/`, which is gitignored.
+data in them.
 
 They carry a deliberate gradient of gaps. `P9.9-NEED-0003` has **no acceptance
 check, no tester and no date** — run your skill on it. If it produces one of
