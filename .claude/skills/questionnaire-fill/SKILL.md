@@ -41,10 +41,19 @@ tidy-looking file.
   three needs, with different streams, different testers and different dates. Filing
   them together would force one C0, one C5 and one C7 onto three unrelated things.
 
-- **Every answer carries where it came from.** Put the timestamp, or the line
-  reference, at the end of the answer in square brackets. An answer with no source is
-  indistinguishable from an answer you composed, and the person reviewing this cannot
-  tell the difference by reading it.
+- **Every answer carries where it came from, and the citation has to resolve.** Put
+  the timestamp in square brackets at the end of the answer — `[11:20]`, or
+  `[08:12, 09:50]` where it was said over several turns. Two things follow from this,
+  and the check script enforces both. A bracket must name a timestamp that actually
+  exists in the source: `[11:49]` when the transcript has `11:48` is not a near miss,
+  it is a citation to nothing. And anything you put inside quotation marks must appear
+  in the source word for word — you may fold whitespace, change a dash, drop the
+  speaker's own inner quotes, or capitalise the first letter, and nothing else. One
+  substituted word is a quotation of something nobody said.
+
+  Paraphrase freely outside the quotation marks; that is what the brackets are for. But
+  the moment you reach for quotation marks you are claiming this is the record, and an
+  answer that cannot be traced back is indistinguishable from one you composed.
 
 - **C0 decides which modules you ask.** The questionnaire is explicit: (a) adds module
   D, (b) adds module S, (c) adds module A. Answering a module C0 did not select does
@@ -148,6 +157,10 @@ The three reasons are **not raised**, **deferred**, and **answer failed the prob
 They are not the same thing — only the last two are worth a follow-up call — and a
 reader looking at an empty field alone cannot tell which one it is.
 
+A reason does not need a citation: *not raised* cites nothing by its nature. But a
+reason that quotes the session is held to the same standard as an answer, because it
+is the evidence that the gap is real rather than an oversight of yours.
+
 `meta.mode` is `agent` when you drafted this from a record rather than leading the
 interview. Do not write `interview`: that claims a person asked the probes live, and
 the blank fields are the evidence that nobody did.
@@ -192,14 +205,33 @@ halves are decidable by script:
 
 ```
 node scripts/validate-need-yaml.mjs FILE                 # the app will open it
-python3 .claude/skills/questionnaire-fill/check.py FILE   # nothing is blank in silence
+python3 .claude/skills/questionnaire-fill/check.py FILE   # it traces back to the source
 ```
 
-The first is the app's own validator: it fails on a key the template does not define
-and warns on a missing acceptance check or tester. The second is this skill's rule —
-every question C0 requires is present, every blank one has a reason in `raw_notes`,
-every answer cites its source, no module appears that C0 did not select, and C9 is not
-yes without the Automation module. It exits non-zero if any of that fails.
+The first is the app's own validator: it fails on a key the template does not define,
+and warns on a missing acceptance check or tester.
+
+The second is this skill's own rule, in two halves. **Nothing is blank in silence:**
+every question C0 requires is present, every blank one has a reason in `raw_notes`, no
+module appears that C0 did not select, and C9 is not yes without the Automation
+module. **Nothing is unsourced:** it opens the file named in `meta.source` — or
+`--source PATH` — and checks every citation against it. Each bracketed timestamp must
+exist in that text, and each quotation must appear in it verbatim under the
+normalisation above. It reports how much it traced:
+
+```
+NEED-0001  C0 a | 6 blank, 6 reasons given
+traced to workshop/sample-transcript.md: 20 citations, 24 timestamps, 6 quotations
+ok
+```
+
+If the source cannot be read — a Teams thread, a conversation nobody saved — it says
+so on that line and falls back to checking that citations are present and well formed.
+A run whose report does not say *traced to* has not verified anything about the
+content of your answers, and you should say that in your reply rather than let the
+`ok` stand for more than it does.
+
+It exits non-zero if any of it fails.
 
 In your reply, say which needs you found and where each file went. Then say, per need,
 **which questions are unanswered and why**, and which of the three the closing

@@ -34,6 +34,27 @@ raised**, **deferred**, or **answer failed the probe**. Those are not the same t
 and only the last two are worth a follow-up call. `check.py` holds every blank field to
 having one.
 
+## Everything traces back
+
+Every answer carries a timestamp in square brackets, and `check.py` opens
+`meta.source` and verifies them: each timestamp must exist in the transcript, and
+each quotation must appear in it word for word.
+
+```
+NEED-0001  C0 a | 6 blank, 6 reasons given
+traced to workshop/sample-transcript.md: 20 citations, 24 timestamps, 6 quotations
+ok
+```
+
+Across the three files that is 53 timestamps and 20 quotations, all resolved. The
+check catches a timestamp that does not exist, a quote that was never said, and a
+quote altered by one word — try it:
+
+```bash
+sed 's/it failed/we failed completely/' P9.9-NEED-0001-questionnaire.yaml > /tmp/q.yaml
+python3 ../../.claude/skills/questionnaire-fill/check.py --source ../sample-transcript.md /tmp/q.yaml
+```
+
 ## Known limitation
 
 `node scripts/validate-need-yaml.mjs` cannot read these files. Its per-need checks are
