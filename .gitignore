@@ -10,3 +10,6 @@ _site/
 .claude/*
 !.claude/skills/
 .claude/skills/*/.DS_Store
+
+# Real C1-SysBio evidence captures — never publish from this public repo
+workshop/needs-from-evidence/

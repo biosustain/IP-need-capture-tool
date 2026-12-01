@@ -34,9 +34,11 @@ CONDITIONAL = {"instruments": 4, "sharing_and_ip": 3,
                "personal_and_clinical_data": 4, "automation_and_agents": 3,
                "external_programme": 4}
 
-# A reason line inside raw_notes: two or more spaces, the question ID, a dash or
-# colon, then something. "C5 - not raised" and "C5 — not raised" both count.
-REASON = re.compile(r"^\s{2,}([A-Z]{1,2}\d{1,2})\s*[—:-]\s*(\S.*)$")
+# A reason line inside raw_notes: two or more spaces, one or more question IDs, a
+# dash or colon, then something. One line may cover several questions at once --
+# "C9, C10, C11 - not asked" is how a person actually writes it, and refusing it
+# would push the author into repeating one reason six times.
+REASON = re.compile(r"^\s{2,}([A-Z]{1,2}\d{1,2}(?:\s*,\s*[A-Z]{1,2}\d{1,2})*)\s*[—:-]\s*(\S.*)$")
 
 
 TIME = re.compile(r"\d{1,2}:\d{2}")
@@ -170,8 +172,12 @@ def check(path, override=None):
     print("\n%s" % path)
     for block in blocks:
         sections, notes = read(block)
-        reasons = {m.group(1): m.group(2) for m in
-                   (REASON.match(l) for l in notes.split("\n")) if m}
+        reasons = {}
+        for line in notes.split("\n"):
+            m = REASON.match(line)
+            if m:
+                for q in re.split(r"\s*,\s*", m.group(1)):
+                    reasons[q] = m.group(2)
 
         ident = sections.get("need_details", {}).get("need_id", "?")
         core = sections.get("core_questions", {})
