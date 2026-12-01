@@ -52,6 +52,19 @@ captures of one meeting with different numbering is worse than either.
 - **Use the people the transcript names, not the questionnaire's examples.** The
   questionnaire names Ding and Lea as portfolio managers; if the transcript says
   someone else ran the interview, record that person.
+- **Look for frequency anywhere in the meeting.** Phrases like "after each
+  campaign", "every run" or "weekly" answer D2 (data) or A6 (analysis) as well as
+  C9, even when they were said about something else. *Added after a gap check:
+  "after each campaign" was used for C9 and missed for D2.*
+- **Record a named consumer tool under S3, even when the source system is
+  unknown.** "The notebook" or "our pipeline" is half an answer to "which systems
+  must it connect to"; write that half and say the other half is missing. *Added
+  after a gap check.*
+- **Write deferred topics into the session notes as possible future needs.**
+  "Another time" and "let's not open that today" are not the same as out of scope
+  for good; keep them in C11 and also list them in `session_notes`, so they get
+  followed up. *Added after a gap check: the HPLC and writing results back were
+  dropped.*
 
 ## 3. Procedure
 
