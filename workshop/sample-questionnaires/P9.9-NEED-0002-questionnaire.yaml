@@ -1,0 +1,74 @@
+# Requirements questionnaire — filled by the questionnaire-fill skill.
+# Source: workshop/sample-transcript.md (fictional kick-off interview, P9.9, 2026-11-18).
+# FICTIONAL. No real project, person, instrument or date.
+need_id: NEED-0002
+project: P9.9
+portfolio_manager: R. Halvorsen
+mode: agent
+date: '2026-11-18'
+source: workshop/sample-transcript.md
+participants: [J. Okonkwo, L. Freitas, R. Halvorsen]
+need_description: >-
+  Ask for a run by name and get it, the same way every time, read-only.
+answers:
+  C0: [b]
+  C1: >-
+    Re-running the analysis notebook against a known run, and being able to say months
+    later which run a figure came from. [19:44]
+  C2: >-
+    "Right now Mads zips the folder and sends it to me on Teams. I unzip it, I re-run
+    the notebook, and three months later I cannot tell you which zip the figure came
+    from." [19:44]
+  C3: >-
+    A stable way to name a run and fetch it by that name. Runs have no names today —
+    "The one from the Tuesday, the second one. That is genuinely how we refer to them"
+    [21:40], and "There is no name. That is part of the problem." [22:00]
+  C4: >-
+    Produced by whoever runs the campaign — today Mads zips the folder and sends it;
+    consumed by the postdoc's analysis notebook. Nothing writes back. [19:44, 22:48]
+  C7: >-
+    "Useful before February. Not fatal." [23:48] A date without a stated consequence of
+    missing it.
+  C9: >-
+    Yes, for triggering and reading. "Ideally it runs itself after each campaign. Nobody
+    starts it. Right now it only happens when I remember." [24:10]
+  C11: >-
+    Writing back. Read-only — "It just needs to read. Nothing writes back" [22:48] — and
+    write access was explicitly deferred: "Let's not open that today." [22:55, 23:05]
+  S1: >-
+    The postdoc (L. Freitas) and her analysis notebook [19:44, 20:40]. How many other
+    people or agents was not asked.
+  S2: >-
+    Deliberately not specified by the requester: "I do not care whether that is a web
+    call or a mounted drive. As long as it is the same every time." [20:40] The
+    constraint is consistency, not the interface.
+  AU1: >-
+    Reading a named run, unattended, after each campaign [24:10]. Writing anything back
+    is out of scope [22:48].
+unanswered:
+  C5: >-
+    Answer failed the probe. "I'd just know, wouldn't I" [23:15], which the portfolio
+    manager rejected on the spot — "That's not a check. We'll come back to it." [23:25]
+  C6: Not raised — no tester was named for this need.
+  C8: Not raised.
+  C10: Not raised — no DBTL or lifecycle stage was named.
+  S3: >-
+    Not raised. Teams appears only as the current route, not as a system the result must
+    connect to.
+  S4: Not raised — neither where it should run nor what availability is expected.
+  S5: Not raised — no performance or security limit was discussed.
+  S6: Not raised — nobody was named to own or maintain it after delivery.
+  S7: Not raised — no storage growth or compute figure was given.
+  AU2: Trigger fired (C9 is yes). What must be logged for audit was not discussed.
+  AU3: Trigger fired. What should happen on failure was not discussed.
+raw_notes: |
+  The automation request arrived late and separately [24:10], after the fetch had been
+  described. Recorded here as C9 on the same need rather than as a fourth need, because
+  it is the same thing running without a person rather than a different capability. If
+  the portfolio manager disagrees, this is the split to revisit.
+
+  C5 is the one the session itself flagged as unfinished. It is the reason this need is
+  not ready for a DRS, regardless of how complete the rest looks.
+
+  No instrument is named in C4, so the Instruments module did not fire for this need
+  even though the data originates on the plate reader.

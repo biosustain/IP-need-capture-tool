@@ -1,0 +1,67 @@
+# Requirements questionnaire — filled by the questionnaire-fill skill.
+# Source: workshop/sample-transcript.md (fictional kick-off interview, P9.9, 2026-11-18).
+# FICTIONAL. No real project, person, instrument or date.
+#
+# Six of twelve core questions are unanswered. That is this need, not this capture.
+need_id: NEED-0003
+project: P9.9
+portfolio_manager: R. Halvorsen
+mode: agent
+date: '2026-11-18'
+source: workshop/sample-transcript.md
+participants: [J. Okonkwo, L. Freitas, R. Halvorsen]
+need_description: >-
+  Know whether a strain has drifted between passage one and passage twenty.
+answers:
+  C0: [c]
+  C1: >-
+    Dropping unstable lines early. "We drop the unstable lines early instead of carrying
+    them all the way to the end." [33:20]
+  C2: >-
+    "Honestly it comes down to two people looking at the same curves and disagreeing,
+    and then whoever is more senior wins." [32:00]
+  C3: >-
+    Whether the strain changed between passage one and passage twenty [31:20].
+    Detection, not prediction — "We are not trying to predict it. We want to know it
+    happened." [33:50]
+  C11: >-
+    Prediction. Not which strains will drift — that was put out of scope explicitly.
+    [33:40, 33:50]
+  A1: >-
+    Has the strain changed between passage one and passage twenty? [31:20]
+  A2: The passage series for one strain [32:25].
+  A3: >-
+    Undecided, and recorded as undecided: "Out — a number, or a yes/no. We do not know
+    yet." [32:25]
+unanswered:
+  C4: Not raised — who or what produces the passage series was not discussed.
+  C5: >-
+    Open question, and the requester knows it. What counts as drifted numerically is
+    what they are asking for: "That is sort of what we are asking you." [33:00] No check
+    can be written before a threshold exists.
+  C6: >-
+    Deferred by the requester: "…Good question. I'd have to think about that." [34:10]
+    Needs chasing; it was not declined, it was postponed.
+  C7: >-
+    Deferred: "I genuinely don't know yet." [34:28] Whether this is a February thing or
+    an after-February thing is open.
+  C8: Not raised.
+  C9: Not raised for this need.
+  C10: Not raised — no DBTL or lifecycle stage was named.
+  A4: >-
+    The metric, the baseline and the threshold are the open question. Same gap as C5.
+    [33:00]
+  A5: Not raised — no method was required or ruled out, and no result must be reproduced.
+  A6: Not raised — whether others will run this again, and how often, was not discussed.
+  A7: Not raised — nothing was said about tracking data, code or model versions.
+raw_notes: |
+  The session closed on this need deliberately unfinished: "Where I've left something
+  blank it's because we didn't settle it, not because I forgot." [35:00] That sentence
+  is the warrant for everything in `unanswered` above.
+
+  Three of the four things the closing checklist asks to confirm are missing here: the
+  acceptance criterion, the tester and the needed-by date. This need cannot be read back
+  and agreed, and it is not ready for the drafting agent.
+
+  C5 and A4 are one question asked twice by the questionnaire — a threshold for drift.
+  Both are recorded so neither module looks complete.

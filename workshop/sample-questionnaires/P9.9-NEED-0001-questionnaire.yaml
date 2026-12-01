@@ -1,0 +1,86 @@
+# Requirements questionnaire — filled by the questionnaire-fill skill.
+# Source: workshop/sample-transcript.md (fictional kick-off interview, P9.9, 2026-11-18).
+# FICTIONAL. No real project, person, instrument or date.
+need_id: NEED-0001
+project: P9.9
+portfolio_manager: R. Halvorsen
+mode: agent
+date: '2026-11-18'
+source: workshop/sample-transcript.md
+participants: [J. Okonkwo, L. Freitas, R. Halvorsen]
+need_description: >-
+  The plate reader export should carry the strain and the medium, so a run can be
+  re-read without the person who set it up.
+answers:
+  C0: [a]
+  C1: >-
+    Pooling results across campaigns, and comparing two runs at all. "Any run becomes
+    re-readable. And we could pool across campaigns, which we have never once done."
+    [10:05]
+  C2: >-
+    The plate reader gives a CSV of well IDs and numbers and nothing else; the plate map
+    is in whatever spreadsheet the person made that morning, "usually called
+    plate_map_final_v2" [08:20]. Two runs in August cannot be compared, because nobody
+    can say what was in B7 and the person who knew left in September [09:05].
+  C3: >-
+    That a run's meaning survives the departure of whoever set it up — the file itself
+    has to carry what was in each well, rather than a spreadsheet and a memory. [09:05,
+    10:05]
+  C4: >-
+    Produced by the plate reader as a CSV export, and by whoever writes the plate map
+    that morning; used by the project lead, and by anyone pooling across campaigns.
+    [08:20, 10:05]
+  C5: >-
+    Hand over an export from a run the reader had nothing to do with: the strain and the
+    medium in every well must be readable from the file alone. "If I have to ask anyone
+    anything, it failed." [11:20]
+  C6: J. Okonkwo [11:48]
+  C7: >-
+    Before February, when the screening campaign starts [12:10]. If it slips, that
+    campaign makes "another nine hundred plates that somebody reconstructs by hand
+    later, or we bin them" [12:33].
+  C11: >-
+    The HPLC. Plate reader only; the HPLC was named as a separate problem and explicitly
+    deferred. [13:20, 13:28]
+  D1: >-
+    Well, plate, run, strain, medium. Strains are identified by the group's own
+    numbering, not the registry identifier — "Our own numbering. Not the registry one."
+    [10:40]
+  D2: >-
+    Only the scale was given: a campaign makes about nine hundred plates [12:33].
+    Frequency, how fast the data must be available, and sensitivity were not discussed.
+  D4: >-
+    Strain and medium, for every well, are the fields the acceptance check depends on
+    [11:20]. The vocabulary for strain today is the group's own numbering rather than
+    the registry [10:40].
+  D5: >-
+    The plate reader writes the CSV; the plate map is made by hand in a spreadsheet the
+    same morning [08:20]. What links a well to its strain is that spreadsheet, and it is
+    not reliably kept [09:05].
+  D6: >-
+    The same check as C5: strain and medium readable for every well, from the file
+    alone, by someone who was not there. [11:20]
+  IN2: CSV of well IDs and numbers [08:20]
+unanswered:
+  C8: Not raised — no other project, partner or group was discussed for this need.
+  C9: Not raised for this need.
+  C10: Not raised — no DBTL or lifecycle stage was named.
+  D3: >-
+    Not raised. No community standard, minimum-information checklist or ontology was
+    named, and nobody in the room owned the question.
+  IN1: >-
+    Trigger fired (C4 and D5 name an instrument). The instrument is a plate reader
+    [08:20]; the model and software version were not named.
+  IN3: Trigger fired. Whether there is an API or only a disk export was not discussed.
+  IN4: Trigger fired. Who maintains the method on the instrument was not discussed.
+raw_notes: |
+  Opened with "Start with what goes wrong today. Not what you want built." [08:12], so
+  C2 is the first thing in the record and C1 was reached by asking what would change
+  [09:50].
+
+  "I know, I know" after naming the local numbering [10:40] reads as an acknowledged
+  problem rather than a defence of it, but nobody proposed moving to the registry
+  identifier and it is not in scope as stated.
+
+  The Instruments module fired on C4/D5 and only one of its four questions could be
+  answered. Worth a follow-up with whoever maintains the reader.
