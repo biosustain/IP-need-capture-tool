@@ -25,7 +25,7 @@ the answer to C1. Read all of it before you write anything.
 | | |
 | --- | --- |
 | **Given** | The session record (a path to a transcript, notes, or a pasted thread) and [`workshop/3-requirements-questionnaire.md`](../../../workshop/3-requirements-questionnaire.md), which holds the question set, the probes and the module triggers |
-| **Produces** | One file per need, `PROJECT-NEED-NNNN-questionnaire.yaml`, saved beside the need record it belongs to |
+| **Produces** | One file per need in the long-form shape the requirements app imports (`template: id: need-capture-template`), named `PROJECT-NEED-NNNN-questionnaire.yaml` and saved beside the need record it belongs to |
 | **Ask for, never assume** | The `need_id` and `project` to file each need under, and the portfolio manager who owns the questionnaire. None of these is in the transcript, and a guessed ID files the capture against the wrong project |
 
 If the session record was not supplied, ask for it. Do not work from a summary of a
@@ -53,8 +53,8 @@ tidy-looking file.
 
 - **An answer the questionnaire's own probe would reject is not an answer.** Each
   question carries a probe for exactly this. *"I'd just know, wouldn't I"* fails the C5
-  probe — *what would you look at on screen or in a file?* — so C5 is unanswered, and
-  the quote goes in `raw_notes`. Writing a plausible check in its place destroys the
+  probe — *what would you look at on screen or in a file?* — so C5 stays empty, and
+  the quote goes in `raw_notes` as the reason. Writing a plausible check in its place destroys the
   only signal that this need is not ready.
 
 - **Record the solution they asked for, then find the need underneath it.** Requesters
@@ -94,8 +94,9 @@ answer a single question about it; if you cannot, you have not found the boundar
 
 C0 first, because it decides what else you ask. Then work through the core questions.
 For each one: find the answer, quote or paraphrase it closely, append the source
-reference. If the session did not settle it, leave it out of `answers` and put it in
-`unanswered` with the reason — *not raised*, *deferred*, or *answer failed the probe*.
+reference. If the session did not settle it, leave the field empty and write the
+reason in `raw_notes` — *not raised*, *deferred*, or *answer failed the probe*. Never
+delete the question: a key that is gone reads as a question that did not apply.
 
 ### 4. Add the modules C0 selected, and only the conditional modules whose triggers fired
 
@@ -110,34 +111,46 @@ modules, with the IDs the check script expects:
 | Automation and agents | C9 is yes | `AU1`-`AU3` |
 | External programme | The need comes from an externally funded programme | `EP1`-`EP4` |
 
-A trigger that fires and a module you cannot answer is a normal outcome: list the IDs
-in `unanswered`. A trigger that did not fire means the module is absent entirely.
+A trigger that fires and a module you cannot answer is a normal outcome: keep the
+section, leave its fields empty, give each a reason. A trigger that did not fire means
+the section is absent from the file entirely.
 
-### 5. Write one file per need
+### 5. Write one file per need, in the shape the app imports
 
-```yaml
-need_id: NEED-0001
-project: P9.9
-portfolio_manager: R. Halvorsen
-mode: agent              # interview | agent | self-service
-date: '2026-11-18'
-source: workshop/sample-transcript.md
-participants: [J. Okonkwo, R. Halvorsen]
-need_description: One line, in the requester's words.
-answers:
-  C0: [a]
-  C1: "... [08:20]"
-  D1: "... [10:40]"
-unanswered:
-  C9: Not raised for this need.
-  D3: Deferred — no standard named, and nobody in the room owned the question.
-raw_notes: |
-  Quotes that did not fit a field, and anything a reviewer would want to see verbatim.
+Do not write the structure from memory. Start from the skeleton, which prints every
+section and every question with the question text as a comment above the field:
+
+```
+node scripts/validate-need-yaml.mjs --skeleton need-capture-template
 ```
 
-`mode` is `agent` when you drafted this from a record rather than leading the
+Fill it in; delete the stream modules C0 did not select and the conditional modules
+whose triggers did not fire; keep the comments. The app ignores them, and a reviewer
+reads the file without the questionnaire open beside it.
+
+**An unanswered question keeps its key and takes an empty value.** The file has no
+field for *why* it is blank, so the reason goes in `raw_notes` under a heading the
+check script looks for:
+
+```yaml
+      need_notes:
+        # raw_notes — Raw notes for this need
+        raw_notes: |
+          Not settled in this session:
+            C5 — answer failed the probe: "I'd just know, wouldn't I" [23:15]
+            C6 — not raised; no tester was named
+            S4 — not raised
+
+          Anything else a reviewer would want to read verbatim.
+```
+
+The three reasons are **not raised**, **deferred**, and **answer failed the probe**.
+They are not the same thing — only the last two are worth a follow-up call — and a
+reader looking at an empty field alone cannot tell which one it is.
+
+`meta.mode` is `agent` when you drafted this from a record rather than leading the
 interview. Do not write `interview`: that claims a person asked the probes live, and
-the difference is exactly what the gaps in `unanswered` are evidence of.
+the blank fields are the evidence that nobody did.
 
 ## 4. What not to do, and when to stop and ask
 
@@ -146,7 +159,8 @@ the difference is exactly what the gaps in `unanswered` are evidence of.
 - Do not invent an acceptance criterion, a tester or a date. These are the three the
   questionnaire's closing checklist exists to confirm out loud, and they are the three
   most tempting to fill in because their absence makes a file look incomplete. The
-  absence is the finding. Put them in `unanswered` and name them in your report.
+  absence is the finding. Leave them empty, give the reason, and name them in your
+  report.
 
 - Do not write requirements or DRS text. The tell is the word *shall*, and the second
   tell is a sentence that describes a system rather than a need. If you catch yourself
@@ -172,17 +186,20 @@ the difference is exactly what the gaps in `unanswered` are evidence of.
 
 ## 5. How to check it worked, and what to report
 
-Every question the questionnaire requires for this need's C0 must appear exactly once,
-in `answers` or in `unanswered`. Nothing may be silently absent. That is decidable by
-script:
+Every question the questionnaire requires for this need's C0 must be present, and
+every one left blank must say why in `raw_notes`. Nothing is absent in silence. Both
+halves are decidable by script:
 
 ```
-python3 .claude/skills/questionnaire-fill/check.py PATH-TO-questionnaire.yaml
+node scripts/validate-need-yaml.mjs FILE                 # the app will open it
+python3 .claude/skills/questionnaire-fill/check.py FILE   # nothing is blank in silence
 ```
 
-It reports missing IDs, IDs that belong to a module C0 did not select, answers with no
-source reference, and the one trigger it can decide on its own — C9 is yes with no
-Automation module present. It exits non-zero if anything is missing.
+The first is the app's own validator: it fails on a key the template does not define
+and warns on a missing acceptance check or tester. The second is this skill's rule —
+every question C0 requires is present, every blank one has a reason in `raw_notes`,
+every answer cites its source, no module appears that C0 did not select, and C9 is not
+yes without the Automation module. It exits non-zero if any of that fails.
 
 In your reply, say which needs you found and where each file went. Then say, per need,
 **which questions are unanswered and why**, and which of the three the closing

@@ -1,67 +1,134 @@
-# Requirements questionnaire — filled by the questionnaire-fill skill.
-# Source: workshop/sample-transcript.md (fictional kick-off interview, P9.9, 2026-11-18).
+# Need Capture - long form
+# Filled by the questionnaire-fill skill from: workshop/sample-transcript.md
+# (fictional kick-off interview, P9.9, 2026-11-18).
+# One need per file. Comments carry the question; the app ignores them.
 # FICTIONAL. No real project, person, instrument or date.
 #
-# Six of twelve core questions are unanswered. That is this need, not this capture.
-need_id: NEED-0003
-project: P9.9
-portfolio_manager: R. Halvorsen
-mode: agent
-date: '2026-11-18'
-source: workshop/sample-transcript.md
-participants: [J. Okonkwo, L. Freitas, R. Halvorsen]
-need_description: >-
-  Know whether a strain has drifted between passage one and passage twenty.
+# Seven of the twelve core questions are blank, including all three the closing
+# checklist asks to confirm. That is this need, not this capture.
+template:
+  id: need-capture-template
+meta:
+  app: ip-requirements-app
+  format_version: 1
+  mode: agent
+  source: workshop/sample-transcript.md — kick-off interview, P9.9, 2026-11-18 (fictional)
+  drafted_at: '2026-11-18'
 answers:
-  C0: [c]
-  C1: >-
-    Dropping unstable lines early. "We drop the unstable lines early instead of carrying
-    them all the way to the end." [33:20]
-  C2: >-
-    "Honestly it comes down to two people looking at the same curves and disagreeing,
-    and then whoever is more senior wins." [32:00]
-  C3: >-
-    Whether the strain changed between passage one and passage twenty [31:20].
-    Detection, not prediction — "We are not trying to predict it. We want to know it
-    happened." [33:50]
-  C11: >-
-    Prediction. Not which strains will drift — that was put out of scope explicitly.
-    [33:40, 33:50]
-  A1: >-
-    Has the strain changed between passage one and passage twenty? [31:20]
-  A2: The passage series for one strain [32:25].
-  A3: >-
-    Undecided, and recorded as undecided: "Out — a number, or a yes/no. We do not know
-    yet." [32:25]
-unanswered:
-  C4: Not raised — who or what produces the passage series was not discussed.
-  C5: >-
-    Open question, and the requester knows it. What counts as drifted numerically is
-    what they are asking for: "That is sort of what we are asking you." [33:00] No check
-    can be written before a threshold exists.
-  C6: >-
-    Deferred by the requester: "…Good question. I'd have to think about that." [34:10]
-    Needs chasing; it was not declined, it was postponed.
-  C7: >-
-    Deferred: "I genuinely don't know yet." [34:28] Whether this is a February thing or
-    an after-February thing is open.
-  C8: Not raised.
-  C9: Not raised for this need.
-  C10: Not raised — no DBTL or lifecycle stage was named.
-  A4: >-
-    The metric, the baseline and the threshold are the open question. Same gap as C5.
-    [33:00]
-  A5: Not raised — no method was required or ruled out, and no result must be reproduced.
-  A6: Not raised — whether others will run this again, and how often, was not discussed.
-  A7: Not raised — nothing was said about tracking data, code or model versions.
-raw_notes: |
-  The session closed on this need deliberately unfinished: "Where I've left something
-  blank it's because we didn't settle it, not because I forgot." [35:00] That sentence
-  is the warrant for everything in `unanswered` above.
+  capture_details:
+    # project_id — Project ID
+    project_id: P9.9
+    # project — Project
+    project: Strain stability screening, Mission 9 (fictional)
+    # portfolio_manager — Portfolio manager
+    portfolio_manager: R. Halvorsen (missions portfolio)
+    # mode — Mode
+    mode: Agent
+    # date — Date
+    date: '2026-11-18'
+    # participants — Participants
+    participants: J. Okonkwo (project lead), L. Freitas (postdoc), R. Halvorsen (portfolio manager)
+  closing_the_capture:
+    # session_notes — Raw notes for the session
+    session_notes: |
+      One 25-minute kick-off interview, three needs, drafted from the transcript rather
+      than led live.
 
-  Three of the four things the closing checklist asks to confirm are missing here: the
-  acceptance criterion, the tester and the needed-by date. This need cannot be read back
-  and agreed, and it is not ready for the drafting agent.
+      This need is the least settled of the three and the session ended saying so:
+      "Where I've left something blank it's because we didn't settle it, not because I
+      forgot." [35:00]
 
-  C5 and A4 are one question asked twice by the questionnaire — a threshold for drift.
-  Both are recorded so neither module looks complete.
+      None of the questionnaire's "Before capture" checklist could be done from the
+      transcript alone.
+  needs:
+    - need_details:
+        # need_id — Need ID
+        need_id: NEED-0003
+        # need_description — Need in one sentence
+        need_description: >-
+          Know whether a strain has drifted between passage one and passage twenty. [31:20]
+      routing_question:
+        # C0 — When this is done, what should exist that does not exist today?
+        #     a = Data captured or described in a standard way
+        #     b = A tool, service or connection
+        #     c = An answer, analysis or model
+        C0: { a: false, b: false, c: true }
+      core_questions:
+        # C1 — What decision, experiment or analysis will this support?
+        C1: >-
+          Dropping unstable lines early. "We drop the unstable lines early instead of
+          carrying them all the way to the end." [33:20]
+        # C2 — What do you do today, and what breaks or takes too long?
+        C2: >-
+          "Honestly it comes down to two people looking at the same curves and disagreeing,
+          and then whoever is more senior wins." [32:00]
+        # C3 — Why do you need that? Repeat until you reach the underlying need.
+        C3: >-
+          Whether the strain changed between passage one and passage twenty [31:20].
+          Detection, not prediction — "We are not trying to predict it. We want to know it
+          happened." [33:50]
+        # C4 — Who or what produces this, and who or what uses it?
+        C4: ''
+        # C5 — How will you know it works? Describe one concrete check.
+        C5: ''
+        # C6 — Who on your side can test it?
+        C6: ''
+        # C7 — What happens if it arrives in six months instead of two?
+        C7: ''
+        # C8 — Which other projects, partners or groups might need the same thing?
+        C8: ''
+        # C9 — Should an agent be able to trigger, read or write this without a person?
+        C9: ''
+        # C10 — Which DBTL stages and data lifecycle stages does this touch?
+        C10: ''
+        # C11 — What is explicitly out of scope?
+        C11: >-
+          Prediction. Not which strains will drift — put out of scope explicitly when
+          asked. [33:40, 33:50]
+      module_a_analysis_and_models:   # only when C0 includes c
+        # A1 — What is the scientific question, stated as something that can be answered with data?
+        A1: Has the strain changed between passage one and passage twenty? [31:20]
+        # A2 — Which data will it use? Is that data already in the catalog, and is it standardised?
+        A2: >-
+          The passage series for one strain [32:25]. Whether that data is in the catalog,
+          and whether it is standardised, was not discussed.
+        # A3 — What should come out: a figure, a table, a model, a pipeline, a report?
+        A3: >-
+          Undecided, and recorded as undecided: "Out — a number, or a yes/no. We do not
+          know yet." [32:25]
+        # A4 — How will we judge success: which metric, against which baseline, and what threshold is good enough?
+        A4: ''
+        # A5 — Are there methods you must use or avoid, or results it must reproduce?
+        A5: ''
+        # A6 — Will others run this again on new data? How often?
+        A6: ''
+        # A7 — Which versions of data, code and models must be tracked to reproduce the result?
+        A7: ''
+      need_notes:
+        # raw_notes — Raw notes for this need
+        raw_notes: |
+          Not settled in this session:
+            C4 — not raised; who or what produces the passage series was not discussed
+            C5 — deferred, and the requester knows it. What counts as drifted numerically
+              is what they are asking for: "That is sort of what we are asking you."
+              [33:00] No check can be written before a threshold exists
+            C6 — deferred by the requester: "…Good question. I'd have to think about
+              that." [34:10] Postponed, not declined, so it needs chasing
+            C7 — deferred: "I genuinely don't know yet." [34:28] Whether this is a
+              February thing or an after-February thing is open
+            C8 — not raised
+            C9 — not raised for this need
+            C10 — not raised; no DBTL or lifecycle stage was named
+            A4 — deferred. The metric, the baseline and the threshold are the same open
+              question as C5 [33:00]
+            A5 — not raised; no method was required or ruled out
+            A6 — not raised; whether others will run this again was not discussed
+            A7 — not raised; nothing was said about tracking data, code or model versions
+
+          Three of the four things the closing checklist asks to confirm are missing here:
+          the acceptance criterion, the tester and the needed-by date. This need cannot be
+          read back and agreed, and it is not ready for the drafting agent.
+
+          The threshold for drift is asked twice by the questionnaire, once as C5 and once
+          as A4. Both are left blank so that neither the core questions nor module A reads
+          as complete.
