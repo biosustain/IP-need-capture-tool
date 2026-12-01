@@ -75,8 +75,10 @@ answers:
         C6: ''
         # C7 — What happens if it arrives in six months instead of two?
         C7: >-
-          "Useful before February. Not fatal." [23:48] A date was given; the consequence of
-          missing it was not.
+          "Useful before February. Not fatal." [23:48] The date and the consequence in one
+          line, and the consequence was volunteered — the interviewer asked only "When do
+          you need it?" [23:40], never what happens if it slips, as he did for NEED-0001
+          [12:25].
         # C8 — Which other projects, partners or groups might need the same thing?
         C8: ''
         # C9 — Should an agent be able to trigger, read or write this without a person?
