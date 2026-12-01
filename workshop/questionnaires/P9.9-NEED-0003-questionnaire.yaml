@@ -1,0 +1,71 @@
+# Requirements questionnaire — filled by the transcript-to-questionnaire skill
+# Source: workshop/sample-transcript.md (kick-off interview, P9.9, 2026-11-18)
+# FICTIONAL. Invented for the workshop; no real project, person or instrument.
+need_id: NEED-0003
+project: P9.9
+portfolio_manager: R. Halvorsen
+mode: agent
+date: '2026-11-18'
+participants: [J. Okonkwo, L. Freitas, R. Halvorsen]
+answers:
+  C0: [c]
+  C1: >-
+    Which strain lines to drop early in the February campaign, instead of carrying
+    all of them to the end. [33:10–33:20]
+  C2: >-
+    Two people look at the same curves and disagree about whether a strain has
+    drifted, and whoever is more senior wins. [31:50–32:00]
+  C3: >-
+    To know whether a strain has changed between passage one and passage twenty —
+    to detect that it happened, not to predict it. [31:20, 33:40–33:50]
+  C4: >-
+    Input: the passage series for one strain; who or what produces it was not
+    stated. The result is used by the project team to decide which lines to drop.
+    [32:25, 33:20]
+  C5: ''
+  C6: ''
+  C7: ''
+  C8: ''
+  C9: ''
+  C10: ''
+  C11: >-
+    Predicting which strains will drift. They want to know that it happened, not
+    forecast it. [33:40–33:50]
+  A1: >-
+    Has this strain changed between passage one and passage twenty? [31:20]
+  A2: >-
+    The passage series for one strain. Whether it is in the catalog or standardised
+    was not discussed. [32:25]
+  A3: >-
+    "A number, or a yes/no. We do not know yet." [32:25]
+  A4: ''
+  A5: ''
+  A6: ''
+  A7: ''
+raw_notes: |
+  "The real question underneath all of this is drift. Has the strain changed
+  between passage one and passage twenty." [31:20]
+
+  "Honestly it comes down to two people looking at the same curves and
+  disagreeing, and then whoever is more senior wins." [32:00]
+
+  "In, the passage series for one strain. Out — a number, or a yes/no. We do not
+  know yet." [32:25]
+
+  "What counts as drifted, numerically?" — "That is sort of what we are asking
+  you." [32:50–33:00]
+
+  "No. We are not trying to predict it. We want to know it happened." [33:50]
+
+  Deliberately left empty, because the conversation did not settle them:
+  - C5 and A4: no check, metric, baseline or threshold. Defining what counts as
+    drift is itself the need. [33:00]
+  - C6: "Who would sign off that the method is right?" — "…Good question. I'd have
+    to think about that." [34:02–34:10]
+  - C7: "Is this a February thing or an after-February thing?" — "I genuinely don't
+    know yet." [34:20–34:28] C1 mentions February as where it would help, but not
+    that it is needed by then.
+
+  Also never established: other projects with the same need (C8), agent access
+  (C9), DBTL and lifecycle stages (C10), method constraints (A5), whether it will
+  be re-run on new data (A6), and what must be versioned (A7).

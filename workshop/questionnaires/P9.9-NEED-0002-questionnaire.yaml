@@ -1,0 +1,93 @@
+# Requirements questionnaire — filled by the transcript-to-questionnaire skill
+# Source: workshop/sample-transcript.md (kick-off interview, P9.9, 2026-11-18)
+# FICTIONAL. Invented for the workshop; no real project, person or instrument.
+need_id: NEED-0002
+project: P9.9
+portfolio_manager: R. Halvorsen
+mode: agent
+date: '2026-11-18'
+participants: [J. Okonkwo, L. Freitas, R. Halvorsen]
+answers:
+  C0: [a, b]
+  C1: >-
+    L. Freitas's downstream analysis: re-running the notebook on a run and knowing
+    afterwards which run a figure came from. [19:44]
+  C2: >-
+    The operator zips the run folder and sends it on Teams; L. Freitas unzips it and
+    re-runs the notebook. Three months later nobody can say which zip a figure came
+    from. The analysis only happens when she remembers to start it. Runs have no
+    name — they are referred to as "the one from the Tuesday, the second one".
+    [19:44, 21:30–22:00, 24:10]
+  C3: >-
+    To ask for a run by name and get it, the same way every time. [20:40]
+  C4: >-
+    Produced: the run folder, zipped and sent by the operator (where the folder
+    itself comes from was not stated). Used by L. Freitas's notebook, and ideally by
+    a job that runs itself after each campaign. [19:44, 24:10]
+  C5: ''
+  C6: ''
+  C7: >-
+    "Useful before February. Not fatal." [23:40–23:48]
+  C8: ''
+  C9: >-
+    Yes. Ideally it runs itself after each campaign without anyone starting it. It
+    only needs to read; nothing writes back. [22:40–22:48, 24:10]
+  C10: ''
+  C11: >-
+    Writing back. Read-only; writing was ruled out of scope for now. [22:40–23:05]
+  D1: >-
+    A run. It has no identifier today; runs are referred to by day and order ("the
+    one from the Tuesday, the second one"). [21:30–22:00]
+  D2: ''
+  D3: ''
+  D4: ''
+  D5: >-
+    Today runs reach the analyst as a zipped folder sent on Teams. Where the folder
+    is created, and what links it to its measurements, was not stated. [19:44]
+  D6: ''
+  S1: >-
+    L. Freitas, from a notebook; ideally also an unattended job after each campaign.
+    No other users were named. [19:44, 24:10]
+  S2: >-
+    No preference between a web call and a mounted drive, "as long as it is the same
+    every time". [20:40]
+  S3: ''
+  S4: ''
+  S5: >-
+    Read-only access; nothing writes back. [22:48–23:05]
+  S6: ''
+  S7: ''
+  conditional:
+    automation_and_agents: >-
+      It should run after each campaign with nobody starting it, read-only
+      [22:48, 24:10]. Not established: which actions may happen without a human
+      check, what must be logged for audit, and what should happen on failure.
+raw_notes: |
+  "Right now Mads zips the folder and sends it to me on Teams. I unzip it, I re-run
+  the notebook, and three months later I cannot tell you which zip the figure came
+  from." [19:44]
+
+  "I ask for a run by name and I get it. I do not care whether that is a web call
+  or a mounted drive. As long as it is the same every time." [20:40]
+
+  "The one from the Tuesday, the second one." [21:40] / "There is no name. That is
+  part of the problem." [22:00]
+
+  "It just needs to read. Nothing writes back." [22:48] / "Let's not open that
+  today." [22:55]
+
+  "One more thing — ideally it runs itself after each campaign. Nobody starts it.
+  Right now it only happens when I remember." [24:10]
+
+  C5 left empty on purpose. Asked "How would you know the fetch worked?" the answer
+  was "I'd just know, wouldn't I." [23:15], which the interviewer rejected as a
+  check and deferred. [23:25]
+
+  C6 left empty on purpose: nobody was asked who tests this need, and nobody
+  volunteered. L. Freitas is the obvious candidate but did not say so.
+
+  Never established: what a run identifier should be (D1/D4); whether "the folder"
+  is the plate-reader export from NEED-0001 — if so, this need depends on NEED-0001
+  settling the run's identity first, but the transcript does not say so; which
+  systems it connects to (S3); where it runs (S4); who maintains it (S6); data
+  volume and frequency (D2).

@@ -1,0 +1,88 @@
+# Requirements questionnaire — filled by the transcript-to-questionnaire skill
+# Source: workshop/sample-transcript.md (kick-off interview, P9.9, 2026-11-18)
+# FICTIONAL. Invented for the workshop; no real project, person or instrument.
+need_id: NEED-0001
+project: P9.9
+portfolio_manager: R. Halvorsen
+mode: agent
+date: '2026-11-18'
+participants: [J. Okonkwo, L. Freitas, R. Halvorsen]
+answers:
+  C0: [a]
+  C1: >-
+    Re-reading any past plate-reader run, and pooling runs across campaigns, which
+    the group has never done. [09:50–10:05]
+  C2: >-
+    The plate reader exports a CSV with well IDs and numbers only. The plate map
+    lives in whatever spreadsheet the operator made that morning (for example
+    plate_map_final_v2). Two runs from August cannot be compared because nobody can
+    say what was in well B7, and the person who ran them left in September.
+    [08:20–09:05]
+  C3: >-
+    To know, from the export itself, which strain and which medium each well held,
+    so a run can be read later without the person who ran it. [09:50–10:05]
+  C4: >-
+    Produced by the plate reader (the CSV export) and by the operator (the plate-map
+    spreadsheet). Used by the project team re-reading and pooling runs later.
+    [08:20, 10:05]
+  C5: >-
+    Take an export from a run J. Okonkwo had nothing to do with, and name the strain
+    and the medium in every well from the file alone. If anyone has to be asked
+    anything, it failed. [11:05–11:20]
+  C6: J. Okonkwo [11:40–11:48]
+  C7: >-
+    Before February, when the screening campaign starts. If it slips, that campaign
+    produces another nine hundred plates that someone reconstructs by hand later, or
+    that are thrown away. [12:02–12:33]
+  C8: ''
+  C9: ''
+  C10: ''
+  C11: >-
+    The HPLC. Plate reader only; the HPLC is to be discussed another time.
+    [13:10–13:28]
+  D1: >-
+    Wells, identified by well ID in the CSV; strains, identified by the group's own
+    numbering, not the registry's; media, with no identifier mentioned.
+    [08:20, 10:30–10:40]
+  D2: >-
+    Volume: the February campaign is expected to produce about nine hundred plates.
+    Frequency, how fast it must be available and sensitivity were not discussed.
+    [12:33]
+  D3: ''
+  D4: >-
+    Strain and medium per well are the fields the export must carry. Vocabularies for
+    them were not discussed. [09:50–10:05, 11:20]
+  D5: >-
+    Measurements are created by the plate reader; the well-to-strain mapping is
+    created by hand in a spreadsheet. Nothing links the two today except that
+    spreadsheet. [08:20]
+  D6: >-
+    The same check as C5: every well's strain and medium can be named from the file
+    alone, without asking anyone. [11:20]
+  conditional:
+    instruments: >-
+      A plate reader, which writes a CSV with well IDs and numbers [08:20]. Not
+      established: the instrument model and software version, whether it has an API
+      or only exports to disk, and who maintains the method.
+raw_notes: |
+  "The machine gives you a CSV with well IDs and numbers. That's it. The plate map
+  is in whatever spreadsheet the person made that morning, usually called
+  plate_map_final_v2." [08:20]
+
+  "We had two runs in August that we genuinely cannot compare, because nobody can
+  tell me what was in B7. Mads left in September." [09:05]
+
+  "Our own numbering. Not the registry one. I know, I know." [10:40]
+
+  "Give me an export from a run I had nothing to do with, and I should be able to
+  tell you the strain and the medium in every well from the file alone. If I have
+  to ask anyone anything, it failed." [11:20]
+
+  "Let's not. Plate reader only. The HPLC is a different mess, we can talk about
+  it another time." [13:20]
+
+  Never established: the cost today in time per week or failed runs (beyond the
+  two August runs); whether other projects need the same (C8); whether an agent
+  should read or write this (C9); DBTL and lifecycle stages (C10); any community
+  standard or vocabulary (D3); data frequency, latency and sensitivity (D2); the
+  plate reader's model, software and export options.
