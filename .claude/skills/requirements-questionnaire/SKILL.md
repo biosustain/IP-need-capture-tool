@@ -1,6 +1,6 @@
 ---
 name: requirements-questionnaire
-description: Fill in the long-form requirements questionnaire (workshop/3-requirements-questionnaire.md — routing question C0, core questions C1–C11, stream modules D, S and A, and the conditional modules) from a meeting or interview transcript, producing a filled Markdown questionnaire with a questionnaire.yaml block per need, plus an answers file the online app opens with Open an answers file. Every answer cites the transcript and says whether it was answered, asked but not settled, or never asked. Use when someone says "fill the requirements questionnaire from this transcript", "answer the 3-requirements questionnaire", "complete C0–C11 from the meeting notes" or "run the questionnaire on this interview". Do not use for the short need-capture YAML the app imports (that is need-capture), and do not use to write requirements or a DRS.
+description: Fill in the long-form requirements questionnaire (workshop/3-requirements-questionnaire.md — routing question C0, core questions C1–C11, stream modules D, S and A, and the conditional modules) from a meeting or interview transcript, producing a filled Markdown questionnaire with a questionnaire.yaml block per need, plus an answers file the online app opens with Open an answers file. Every answer cites the transcript and says whether it was answered, asked but not settled, or never asked; a final gap check re-reads the transcript for every empty field. Use when someone says "fill the requirements questionnaire from this transcript", "answer the 3-requirements questionnaire", "complete C0–C11 from the meeting notes", "run the questionnaire on this interview" or "double-check the empty fields". Do not use for the short need-capture YAML the app imports (that is need-capture), and do not use to write requirements or a DRS.
 version: 1
 ---
 
@@ -17,12 +17,25 @@ The questionnaire is long; most transcripts answer a third of it. An honest
 questionnaire with half its rows marked *not asked* is the correct output. A full
 one is almost always a sign that something was invented.
 
+## Which part to run
+
+One skill, two entry points. Decide from what you were given and asked:
+
+| If you are given | And asked to | Run |
+| --- | --- | --- |
+| A transcript, and no filled answers yet | fill, answer or complete the questionnaire | Steps 1–8: fill it, then gap-check it |
+| A filled answers file **and** the transcript it came from | double-check, gap-check, "did we miss anything" | Step 8 only: write the gap-check report, change nothing else |
+| A filled answers file, but no transcript | double-check it | Stop and ask for the transcript. There is nothing to check against. |
+
+When unsure which applies, ask; do not refill a questionnaire someone has already
+filled.
+
 ## 1. What you are given
 
 | | |
 | --- | --- |
 | **Given** | A transcript or notes (path or pasted), and the questionnaire itself at [`workshop/3-requirements-questionnaire.md`](../../../workshop/3-requirements-questionnaire.md). Read the questionnaire fresh every time — it is the contract and its wording may have changed. |
-| **Produces** | Two files in `<dir of transcript>/filled-questionnaires/`: (1) `<project>-3-requirements-questionnaire.md`, one section per need with answer tables, statuses and a `questionnaire.yaml` block; (2) `<project>-need-capture-long-answers.yaml`, the same answers in the app's answer-file format, so the form can be opened and finished online. |
+| **Produces** | Three files in `<dir of transcript>/filled-questionnaires/`: (1) `<project>-3-requirements-questionnaire.md`, one section per need with answer tables, statuses and a `questionnaire.yaml` block; (2) `<project>-need-capture-long-answers.yaml`, the same answers in the app's answer-file format, so the form can be opened and finished online; (3) `<project>-need-capture-long-answers-gap-check.md`, the double-check report from step 8. |
 | **Ask for, never assume** | Need IDs (if the project already has needs), the output location if the default does not suit, and anything the transcript does not say about project, portfolio manager or participants. |
 
 If no transcript was supplied, ask for it. Do not proceed from a summary or a
@@ -142,6 +155,47 @@ ruby -ryaml -e 'YAML.load_file(ARGV[0])["answers"]["needs"].each{|n| puts n.keys
 Then tell the user how to use it: open the app, choose **Open an answers file**,
 pick the file, then choose **Edit a copy** to keep filling it in online.
 
+### 8. Gap check: double-check before you hand it over
+
+A second read, done as if someone else had filled the form. The rule *empty beats
+invented* makes you leave things empty when unsure; this step catches the cost of
+that rule, which is information that *was* said, but at another point in the
+meeting, in other words, or by another speaker. It is the step most tempting to
+skip, because the files already look finished.
+
+1. **List every empty answer** in the answers file, per need, before reading the
+   transcript again. This list is the checklist.
+2. **Re-read the whole transcript for each one.** Look for the question's meaning,
+   not its words: "after each campaign" answers a frequency question; "the other
+   missions have the same problem" answers C8.
+3. **Check the other way too.** For each filled answer, open its cited timestamp
+   and flag it if the quote is not there, belongs to another need, or says less
+   than the answer does.
+4. **Grade every finding `strong` or `weak`, with a quote and a timestamp.**
+   Strong: the transcript answers the question directly. Weak: it hints, or
+   answers it for another need. A question that was asked and got a deflection
+   stays empty; confirm it, do not re-propose the deflection.
+5. **Do not change the answers in this step.** Write the findings to the report;
+   a person decides what to copy into the answers file.
+6. **Turn repeated misses into rule suggestions** for section 2 of this skill.
+   That is how this skill improves; the rules marked *Added after a gap check*
+   came from here.
+
+The report has this shape:
+
+```markdown
+# Gap check — <answers file>
+Source: <transcript>. Checked: <n> empty fields, <n> filled answers.
+## Missed information       | Need | Field | Finding | Grade | Source |
+## Confirmed empty          | Need | Field | Why it stays empty |
+## Unsupported or stretched | Need | Field | Problem | Source |
+## Other things found       (contradictions, dependencies, deferred topics)
+## Suggested rules for this skill
+```
+
+Every empty field must appear in *Missed information* or *Confirmed empty*; count
+them, and the total must match your list from point 1.
+
 ## 4. What not to do, and when to stop and ask
 
 **Never:**
@@ -177,6 +231,7 @@ grep -nE '^\| (C[0-9]+|[DSA][0-9]) ' <output>.md | grep -v '\[[0-9][0-9]:[0-9][0
 Then read the need with the fewest answers (in the workshop, `NEED-0003`): if it
 has a tester, a date or an acceptance check that nobody said, the skill failed.
 
-In your reply: where the file went; per need, the streams and which modules ran;
-then the open questions, ordered C5, C6, C7 first, because a need without a check
-and a tester cannot be closed later.
+In your reply: where the files went; per need, the streams and which modules ran;
+the gap check's strong and weak findings, naming first any that touch C5, C6 or
+C7; then the open questions, ordered C5, C6, C7 first, because a need without a
+check and a tester cannot be closed later.
