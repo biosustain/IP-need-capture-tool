@@ -1,0 +1,211 @@
+# Need Capture - long form
+# Filled by the requirements-questionnaire skill from workshop/sample-transcript.md.
+# FICTIONAL. Invented for the workshop; no real project, person or instrument.
+# Open in the app: start page -> "Open an answers file" -> pick this file -> "Edit a copy".
+# Empty answers ('') are deliberate: either never asked, or asked and not settled (see raw_notes).
+template:
+  id: need-capture-template
+  title: Need Capture - long form
+  source: templates/need-capture-template.md
+meta:
+  app: ip-requirements-app
+  format_version: 1
+  mode: agent
+  source: Kick-off interview transcript, P9.9, 2026-11-18 (fictional)
+answers:
+  capture_details:
+    project_id: P9.9
+    project: Strain stability screening (fictional)
+    portfolio_manager: R. Halvorsen
+    mode: Agent
+    date: '2026-11-18'
+    participants: J. Okonkwo (project lead), L. Freitas (postdoc), R. Halvorsen (portfolio manager)
+  needs:
+    # ---------------------------------------------------------------- NEED-0001
+    - need_details:
+        need_id: NEED-0001
+        need_description: >-
+          A plate-reader export that says which strain and which medium each well held, so a
+          run can be read later without the person who ran it. [08:12–11:40]
+      routing_question:
+        C0: { a: true, b: false, c: false }
+      core_questions:
+        C1: >-
+          Re-reading any past run, and pooling plate-reader data across campaigns, "which we
+          have never once done". [09:50–10:05]
+        C2: >-
+          The plate reader exports a CSV with well IDs and numbers only. The plate map is in
+          whatever spreadsheet the operator made that morning (plate_map_final_v2). Two August
+          runs cannot be compared because nobody can say what was in B7. [08:20–09:05]
+        C3: >-
+          "Any run becomes re-readable. And we could pool across campaigns." The ladder was not
+          climbed further. [09:50–10:05]
+        C4: >-
+          Produced by the plate reader (CSV) plus a hand-made plate-map spreadsheet. Consumer not
+          named explicitly. [08:20]
+        C5: >-
+          Take an export from a run J. Okonkwo had nothing to do with; from the file alone, name
+          the strain and the medium in every well. If anyone has to be asked anything, it failed.
+          [11:05–11:40]
+        C6: J. Okonkwo [11:40–11:48]
+        C7: >-
+          Before February, when the screening campaign starts. If it slips, the campaign makes
+          about 900 more plates that are reconstructed by hand later, or binned. [12:02–12:33]
+        C8: ''
+        C9: ''
+        C10: ''
+        C11: The HPLC. Plate reader only. [13:10–13:28]
+      module_d_data_standards_and_lims:
+        D1: >-
+          Plate, well, strain, medium. Strains are identified by the group's own numbering, not
+          the registry's. [08:20, 10:30–10:40]
+        D2: About 900 plates in the February campaign; nothing else stated. [12:33]
+        D3: ''
+        D4: >-
+          Strain and medium per well (they are the acceptance check). Vocabularies not discussed.
+          [11:20]
+        D5: >-
+          Plate reader CSV plus an ad-hoc plate-map spreadsheet; nothing links them today.
+          [08:20]
+        D6: The file alone answers strain and medium for every well. [11:20]
+      instruments:
+        IN1: ''
+        IN2: CSV with well IDs and numbers. [08:20]
+        IN3: ''
+        IN4: ''
+      need_notes:
+        raw_notes: |
+          "The machine gives you a CSV with well IDs and numbers. That's it. The plate map is in
+          whatever spreadsheet the person made that morning, usually called plate_map_final_v2."
+          "We had two runs in August that we genuinely cannot compare, because nobody can tell me
+          what was in B7. Mads left in September."
+          "Give me an export from a run I had nothing to do with, and I should be able to tell you
+          the strain and the medium in every well from the file alone. If I have to ask anyone
+          anything, it failed."
+          "Let's not. Plate reader only. The HPLC is a different mess."
+
+          Not asked: C8, C9, C10, D3; instrument model, software version, export route and method
+          owner (IN1, IN3, IN4).
+
+    # ---------------------------------------------------------------- NEED-0002
+    - need_details:
+        need_id: NEED-0002
+        need_description: >-
+          Fetch a run by its name for analysis, instead of receiving a zipped folder over Teams.
+          [19:44–24:10]
+      routing_question:
+        C0: { a: true, b: true, c: false }
+      core_questions:
+        C1: >-
+          The postdoc's notebook analysis and its figures; being able to say which data a figure
+          came from. [19:44]
+        C2: >-
+          The run folder is zipped and sent over Teams; the postdoc unzips it, re-runs the
+          notebook, and three months later cannot tell which zip a figure came from. It only
+          happens when she remembers. [19:44, 24:10]
+        C3: >-
+          "I ask for a run by name and I get it ... As long as it is the same every time."
+          [20:40]
+        C4: >-
+          Produced: the run folder, zipped by a person (Mads). Used: L. Freitas's notebook, later
+          an unattended job after each campaign. [19:44, 24:10]
+        C5: ''
+        C6: ''
+        C7: Useful before February. Not fatal. [23:40–23:48]
+        C8: ''
+        C9: 'Yes'
+        C10: ''
+        C11: Writing back. Read-only. [22:40–23:05]
+      module_d_data_standards_and_lims:
+        D1: >-
+          A run. No identifier exists; runs are called things like "the one from the Tuesday,
+          the second one". [21:30–22:00]
+        D2: ''
+        D3: ''
+        D4: ''
+        D5: ''
+        D6: ''
+      module_s_software:
+        S1: L. Freitas, and later an unattended job after each campaign. [20:40, 24:10]
+        S2: Web call or mounted drive, either, as long as it is the same every time. [20:40]
+        S3: ''
+        S4: ''
+        S5: Read-only. [22:48–23:05]
+        S6: ''
+        S7: ''
+      automation_and_agents:
+        AU1: Read only; nothing writes back. Human checks not discussed. [22:48–23:05]
+        AU2: ''
+        AU3: ''
+      need_notes:
+        raw_notes: |
+          "Right now Mads zips the folder and sends it to me on Teams. I unzip it, I re-run the
+          notebook, and three months later I cannot tell you which zip the figure came from."
+          "I ask for a run by name and I get it. I do not care whether that is a web call or a
+          mounted drive. As long as it is the same every time."
+          "There is no name. That is part of the problem."
+          "One more thing — ideally it runs itself after each campaign. Nobody starts it."
+
+          Asked, not settled: C5. Asked how she would know the fetch worked, the answer was
+          "I'd just know, wouldn't I" [23:05–23:25], which is not a check.
+          Not asked: C6 (no tester named), C8, C10, D2–D6, S3, S4, S6, S7, AU2, AU3.
+          Depends on a run identifier that does not exist yet; may need NEED-0001 to settle it.
+
+    # ---------------------------------------------------------------- NEED-0003
+    - need_details:
+        need_id: NEED-0003
+        need_description: >-
+          A way to know whether a strain has drifted between passage 1 and passage 20, instead
+          of arguing about it from the curves. [31:20–34:28]
+      routing_question:
+        C0: { a: false, b: false, c: true }
+      core_questions:
+        C1: >-
+          Which lines to drop early in the February campaign instead of carrying them to the
+          end. [33:10–33:20]
+        C2: >-
+          Two people look at the same curves and disagree; whoever is more senior wins.
+          [31:50–32:00]
+        C3: >-
+          "Has the strain changed between passage one and passage twenty." Detect, not
+          predict: "We want to know it happened." [31:20, 33:50]
+        C4: 'Input: the passage series for one strain. Producer and consumer not stated. [32:25]'
+        C5: ''
+        C6: ''
+        C7: ''
+        C8: ''
+        C9: ''
+        C10: ''
+        C11: Predicting which strains will drift. [33:40–33:50]
+      module_a_analysis_and_models:
+        A1: Has this strain changed between passage 1 and passage 20? [31:20]
+        A2: The passage series for one strain. Catalog status not discussed. [32:25]
+        A3: ''
+        A4: ''
+        A5: Must not be a prediction. [33:40–33:50]
+        A6: ''
+        A7: ''
+      need_notes:
+        raw_notes: |
+          "Honestly it comes down to two people looking at the same curves and disagreeing, and
+          then whoever is more senior wins."
+          "In, the passage series for one strain. Out — a number, or a yes/no. We do not know yet."
+          "No. We are not trying to predict it. We want to know it happened."
+
+          Asked, not settled:
+          - C5 / A4: what counts as drifted numerically -> "That is sort of what we are asking you." [32:50–33:00]
+          - A3: output -> "a number, or a yes/no. We do not know yet." [32:25]
+          - C6: who signs off the method -> "I'd have to think about that." [34:02–34:10]
+          - C7: February or after -> "I genuinely don't know yet." [34:20–34:28]
+          Not asked: C8, C9, C10, A6, A7.
+          This need cannot be specified without going back to the team.
+  closing_the_capture:
+    session_notes: |
+      Kick-off interview for P9.9, 2026-11-18, led by R. Halvorsen. Three needs: plate-reader
+      export metadata (NEED-0001), fetch a run by name (NEED-0002), strain drift detection
+      (NEED-0003). NEED-0002 depends on a run identifier, which NEED-0001 may need to define.
+      Not raised for any need: sharing and IP, personal and clinical data, external programme.
+      Contradiction to resolve: "Mads left in September" [09:05] vs "Right now Mads zips the
+      folder" [19:44].
+      Closing: R. Halvorsen said "I'll write these up and send them back" [35:00]; read-back,
+      bundle confirmation and DRS timing are not in the transcript.
