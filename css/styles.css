@@ -203,6 +203,9 @@ tr:last-child td { border-bottom: 0; }
 .kv { display: flex; flex-direction: column; gap: 18px; }
 .field { display: flex; flex-direction: column; gap: 6px; margin: 0; border: 0; padding: 0; min-width: 0; }
 .field-label { font-weight: 600; font-size: .95rem; color: var(--ink); padding: 0; }
+/* The question's own code (C5, D4, IN2), so a comment about "C5" can be found on screen. */
+.qid { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .78rem; font-weight: 600; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; margin-right: 2px; vertical-align: 1px; }
+.review-qlabel { font-weight: 600; font-size: .95rem; margin: 0 0 6px; }
 .field.readonly { background: var(--surface-2); padding: 10px 12px; border-radius: 8px; }
 .input { width: 100%; font: inherit; font-size: .97rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; padding: 9px 12px; resize: none; line-height: 1.45; overflow: hidden; }
 textarea.input { min-height: 42px; }

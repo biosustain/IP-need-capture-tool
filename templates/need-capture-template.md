@@ -10,6 +10,7 @@ order: 1
 
 | Item | Value |
 | --- | --- |
+| {#need_id} Need ID | [NEED-0000] |
 | {#bright_mission} BRIGHT mission | [1a - Sustainable Materials, Novel materials with defined chemical composition for energy applications / 1b - Sustainable Materials, Bio-based production of commodity chemicals / 2 - Microbial Foods / 3a - Net Zero Agriculture, Europe / 3b - Net Zero Agriculture, Latin America] |
 | {#project_id} Project ID | [Stable identifier for the unit this capture covers] |
 | {#project_name} Project name | [Readable name of the project, subproject or work package] |
@@ -17,15 +18,6 @@ order: 1
 | {#mode} Mode | [Interview / Agent / Self-service] |
 | {#date} Date | [YYYY-MM-DD] |
 | {#participants} Participants | [Who was in the session, comma separated] |
-
-## Need details
-
-> **Repeats per:** need
-
-| Item | Value |
-| --- | --- |
-| {#need_id} Need ID | [NEED-0000] |
-| {#need_description} Need in one sentence | [What this need is, and where in the raw material it comes from — transcript timestamps, interview notes or a document] |
 
 ## Routing question
 
@@ -65,7 +57,7 @@ empty.
 
 *Probe if the answer is vague:* How much time per week, or how many failed runs?
 
-**{#C3} Why do you need that? Repeat until you reach the underlying need.** [The need behind the request]
+**{#C3} Why do you need that? Repeat until you reach the underlying need.** [The need behind the request, in one sentence — and where it came from: a transcript timestamp, interview notes or a document]
 
 *Probe if the answer is vague:* If we gave you X tomorrow, what would you do next with it?
 

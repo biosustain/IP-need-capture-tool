@@ -271,12 +271,25 @@ function answerAt(tpl, answers, n, key) {
 
 const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
+// Questions carry a code — C0, C1, D4, IN2 — that the YAML files, the DRS hand-off and the
+// requirements all cite. Showing it beside the label is what lets someone read a review comment
+// about "C5" and find C5 on screen. Keys that are not codes (project_id, raw_notes) are left bare.
+const QUESTION_ID = /^[A-Z]{1,2}\d+$/;
+const questionId = (key) => (QUESTION_ID.test(String(key)) ? String(key) : '');
+/** `C5` as a lead-in to a label, for the form and the review document alike. */
+const withId = (key, label) => {
+  const id = questionId(key);
+  return id ? [h('span', { class: 'qid' }, id), ' ', label] : [label];
+};
+
 /** `NEED-0003 — One row per sample…`: what tells two single-need files apart. */
 function needLabel(tpl, answers, n) {
   const id = answerAt(tpl, answers, n, 'need_id');
   const sc = A.scope(tpl, answers, n);
-  // `need_description` by name, else the first thing answered inside the need.
+  // `need_description` by name; the long form dropped that field, so `C3` — why do you need
+  // that — is the need statement there. Failing both, the first thing answered inside the need.
   const text = answerAt(tpl, answers, n, 'need_description')
+    || answerAt(tpl, answers, n, 'C3')
     || (tpl.repeat?.sections || [])
       .flatMap((s) => s.slots.map((sl) => A.choiceText(A.getValue(sc, s, sl))))
       .find((v) => typeof v === 'string' && v.trim() && v.trim() !== id) || '';
@@ -943,7 +956,7 @@ function renderItem(tpl, section, it, draft, onChange) {
     case 'checklist': {
       const cur = { ...val(it.key) };
       return h('fieldset', { class: 'field checklist' },
-        it.label ? h('legend', { class: 'field-label' }, it.label) : null,
+        it.label ? h('legend', { class: 'field-label' }, ...withId(it.key, it.label)) : null,
         it.options.map((o) => h('label', { class: 'check' },
           h('input', { type: 'checkbox', checked: cur[o.key] ? true : null, onChange: (e) => { cur[o.key] = e.target.checked; onChange(section.key, it.key, { ...cur }); } }),
           md(o.label))));
@@ -955,7 +968,7 @@ function renderItem(tpl, section, it, draft, onChange) {
 function fieldBlock(section, f, value, onValue) {
   const id = `f-${section.key}-${f.key}`;
   return h('div', { class: `field ${f.input.long ? 'long' : ''}` },
-    h('label', { class: 'field-label', for: id, id: `${id}-label` }, f.label),
+    h('label', { class: 'field-label', for: id, id: `${id}-label` }, ...withId(f.key, f.label)),
     inputFor(id, f.input, value, onValue));
 }
 
@@ -1259,11 +1272,13 @@ function reviewItem(s, it, answers) {
   const slot = (key) => s.slots.find((x) => x.key === key);
   if (it.type === 'subheading') return h('h3', {}, plain(it.text));
   const dl = (pairs) => h('dl', { class: 'answers' }, pairs.map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]));
-  if (it.type === 'field') return dl([[it.label, choiceValueNode(it.input, A.getValue(answers, s, slot(it.key)))]]);
-  if (it.type === 'kv') return dl(it.rows.map((r) => (r.field ? [r.label ? plain(r.label) : r.field.label, choiceValueNode(r.field.input, A.getValue(answers, s, slot(r.field.key)))] : [plain(r.label), md(r.value)])));
+  if (it.type === 'field') return dl([[h('span', {}, ...withId(it.key, it.label)), choiceValueNode(it.input, A.getValue(answers, s, slot(it.key)))]]);
+  if (it.type === 'kv') return dl(it.rows.map((r) => (r.field ? [h('span', {}, ...withId(r.field.key, r.label ? plain(r.label) : r.field.label)), choiceValueNode(r.field.input, A.getValue(answers, s, slot(r.field.key)))] : [plain(r.label), md(r.value)])));
   if (it.type === 'checklist') {
     const v = A.getValue(answers, s, slot(it.key));
-    return h('ul', { class: 'checks' }, it.options.map((o) => h('li', { class: v[o.key] ? 'on' : '' }, v[o.key] ? '☑ ' : '☐ ', md(o.label))));
+    return h('div', {},
+      it.label ? h('div', { class: 'review-qlabel' }, ...withId(it.key, it.label)) : null,
+      h('ul', { class: 'checks' }, it.options.map((o) => h('li', { class: v[o.key] ? 'on' : '' }, v[o.key] ? '☑ ' : '☐ ', md(o.label)))));
   }
   if (it.type === 'grid') {
     const sl = slot(it.key);

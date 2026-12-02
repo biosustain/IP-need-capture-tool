@@ -27,7 +27,7 @@ Three fields carry provenance, at three levels:
 
 | Field | Level | What it holds |
 | --- | --- | --- |
-| `need_description` | per need | One sentence saying what the need is and where in the raw material it came from — a transcript timestamp, a set of notes, a document. |
+| `need_description` | per need | One sentence saying what the need is and where in the raw material it came from — a transcript timestamp, a set of notes, a document. The short form has a field of that name; the long form dropped it and states the need in `C3`, which is copied into this header and also kept in `answers`. |
 | `raw_notes` | per need | *Need notes*, the last step of each need: the part of the conversation that need came out of. |
 
 So the agent hand-off carries one need and that need's notes; the session record stays in the app's own YAML export.

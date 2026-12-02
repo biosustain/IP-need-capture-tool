@@ -180,7 +180,15 @@ for (const file of files) {
   if (tpl.repeat && !Array.isArray(needs)) {
     err(`answers.${tpl.repeat.key} must be a list, one entry per ${tpl.repeat.label}`);
   } else if (tpl.repeat) {
-    if (needs.length > 1) warn(`${needs.length} needs in one file — the hand-off is one need per file; split unless you meant a session archive`);
+    if (needs.length > 1) {
+      warn(`${needs.length} needs in one file — the hand-off is one need per file; split unless you meant a session archive`);
+      // The long form asks for the need ID once, in the capture metadata. That is right for one
+      // need per file and wrong for anything else, so say so rather than let the IDs collide.
+      const idSlot = byKey.get('need_id');
+      if (idSlot && !tpl.repeat.sections.includes(idSlot.s)) {
+        warn(`need_id is asked once, in ${idSlot.s.key} — all ${needs.length} needs in this file would carry the same ID`);
+      }
+    }
     needs.forEach((need, i) => {
       const where = `need ${i + 1}`;
       for (const [k, v] of Object.entries(need || {})) {
@@ -196,9 +204,12 @@ for (const file of files) {
       const label = { a: 'data', b: 'software', c: 'analysis' };
       const streams = Object.entries(val('C0')?.v || {}).filter(([k, on]) => on && label[k]).map(([k]) => k);
       const detail = { a: /^D\d+$/, b: /^S\d+$/, c: /^A\d+$/ };
-      const title = String(val('need_description')?.v || '').trim();
+      // The short form states the need in `need_description`; the long form dropped that field
+      // and states it in C3, "why do you need that".
+      const stmt = byKey.has('need_description') ? 'need_description' : 'C3';
+      const title = String(val(stmt)?.v || '').trim();
       console.log(`  ${where}: ${val('need_id')?.v || '(no id)'} — ${title ? title.slice(0, 72) : '(no need statement)'}`);
-      if (!title) err(`${where}: need_description is empty — it is the need`);
+      if (!title) err(`${where}: ${stmt} is empty — it is the need`);
       if (!streams.length) err(`${where}: C0 has no box ticked, so the need cannot be routed`);
       if (streams.length > 1) warn(`${where}: C0 selects ${streams.length} streams (${streams.map((s) => label[s]).join(', ')}) — a bundle. Different testers or checks mean separate needs.`);
       for (const s of streams) if (!streamAnswered(detail[s])) warn(`${where}: ${label[s]} ticked in C0 but its module is empty`);

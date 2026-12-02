@@ -232,6 +232,10 @@ export function toJSON(doc) {
 const TOP_LEVEL = ['need_id', 'need_description', 'project_id', 'project', 'bright_mission', 'portfolio_manager', 'mode', 'date', 'participants'];
 // The long form calls the project's name `project_name`; the hand-off key stays `project`.
 const EXPORT_ALIAS = { project_name: 'project' };
+// The long form has no `need_description` field: C3, "why do you need that", is the need
+// statement. Copy it into the hand-off header the playbook expects, and keep it in `answers`
+// too, so the question it was an answer to does not go missing.
+const EXPORT_COPY = { C3: 'need_description' };
 const LIST_FIELDS = new Set(['participants']);
 const LOWER_FIELDS = new Set(['mode']);
 /** Free text that closes the file rather than sitting in the ID-keyed answer map. */
@@ -306,6 +310,7 @@ export function toQuestionnaireYAML(tpl, answers, needIndex = null) {
           : (LOWER_FIELDS.has(key) ? String(v || '').toLowerCase() : v);
         continue;
       }
+      if (EXPORT_COPY[key] && !out[EXPORT_COPY[key]]) out[EXPORT_COPY[key]] = v;
       body[key] = { question: questionOf(sl), answer: v };
     }
   }
