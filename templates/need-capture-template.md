@@ -1,46 +1,26 @@
 ---
 title: Need Capture - long form
-description: The single instrument for collecting a need, for all three streams and both portfolios. Led by the portfolio manager in a live interview; the answers become a DRS.
+description: The long instrument for collecting a need, for all three streams and both portfolios. Questions only, with the stream modules selected by the routing answer.
 order: 1
 ---
 
 # Need Capture - long form
 
-> The questionnaire is the single instrument for collecting requirements, for all three streams and both portfolios. Every question has an ID and names the DRS field it fills, so the DRS drafting agent can turn the answers into DRS files directly. The portfolio manager (Ding for missions, Lea for external programmes) owns each questionnaire.
-
-**Collection = questionnaire. Conversion = agent.** Nobody writes a DRS from free-form notes. Whichever way the questionnaire is completed, the result is one questionnaire.yaml, and the DRS drafting agent converts it into DRS files following the Standards Office guideline pack.
-
-| Mode | When to use | Who leads | Time |
-| --- | --- | --- | --- |
-| Live interview | New projects and work packages, complex or multi-stream needs, external partners | Portfolio manager, with a stream reviewer when a module is technical | 30–45 min per need |
-
-## Capture details
+## Need capture metadata
 
 | Item | Value |
 | --- | --- |
+| {#bright_mission} BRIGHT mission | [1a - Sustainable Materials, Novel materials with defined chemical composition for energy applications / 1b - Sustainable Materials, Bio-based production of commodity chemicals / 2 - Microbial Foods / 3a - Net Zero Agriculture, Europe / 3b - Net Zero Agriculture, Latin America] |
 | {#project_id} Project ID | [Stable identifier for the unit this capture covers] |
-| {#project} Project | [Readable name of the project, subproject or work package] |
+| {#project_name} Project name | [Readable name of the project, subproject or work package] |
 | {#portfolio_manager} Portfolio manager | [Ding for missions, Lea for external programmes] |
 | {#mode} Mode | [Interview / Agent / Self-service] |
 | {#date} Date | [YYYY-MM-DD] |
-| {#participants} Participants | [Who was in the session] |
-
-## Before capture
-
-- [ ] Read the need record and the project's existing needs and requirements in its registry folder.
-- [ ] Search the functionality table for a capability that already looks similar.
-- [ ] For external programmes: open the grant agreement deliverables and consortium standards linked in the programme file if existing.
-- [ ] Invite the requester, the project standards contact and, if known, the person who will test the result.
-- [ ] If the need is clearly software or data science, invite a reviewer from RSE or DS for that module.
+| {#participants} Participants | [Who was in the session, comma separated] |
 
 ## Need details
 
 > **Repeats per:** need
-
-One need per block. Keep each need as small as it can be while still standing on its own:
-one observable outcome, one tester, one acceptance check. If parts of what you are hearing
-have different testers or different acceptance checks, add another need rather than widening
-this one.
 
 | Item | Value |
 | --- | --- |
@@ -51,21 +31,31 @@ this one.
 
 > **Repeats per:** need
 
-Always asked first. The answer selects which stream modules follow.
-
 ### {#C0} When this is done, what should exist that does not exist today?
 
 - [ ] {#a} (a) Data captured or described in a standard way
 - [ ] {#b} (b) A tool, service or connection
 - [ ] {#c} (c) An answer, analysis or model
 
-Several answers mean a requirement bundle with one requirement per stream.
+### Stream modules
+
+The answer to C0 selects which stream modules are asked after the core questions. Each module is
+owned by the stream that will deliver that part, and a stream reviewer from the owning team may
+join for it.
+
+| C0 answer | Module asked | Stream and owner |
+| --- | --- | --- |
+| (a) Data captured or described in a standard way | Module D — Data, standards and LIMS | Data stream, Standards Office |
+| (b) A tool, service or connection | Module S — Software | Software stream, RSE |
+| (c) An answer, analysis or model | Module A — Analysis and models | Data-science stream, DS |
+
+Several answers mean several modules: a requirement bundle with one requirement per stream,
+delivered in dependency order. A module that is not selected is not asked, and its answers stay
+empty.
 
 ## Core questions
 
 > **Repeats per:** need
-
-Always asked.
 
 **{#C1} What decision, experiment or analysis will this support?** [What this unblocks]
 
@@ -117,8 +107,6 @@ Always asked.
 
 > **Show when:** `C0` includes `a`
 
-Data stream, Standards Office. A stream reviewer from the owning team may join for this part.
-
 **{#D1} Which entities are involved, and how are they identified today?** [Sample, strain, construct, run, measurement…]
 
 **{#D2} What does the data look like: volume, frequency, how fast it must be available, how sensitive?** [Data profile]
@@ -136,8 +124,6 @@ Data stream, Standards Office. A stream reviewer from the owning team may join f
 > **Repeats per:** need
 
 > **Show when:** `C0` includes `b`
-
-Software stream, RSE. A stream reviewer from the owning team may join for this part.
 
 **{#S1} Who will use it: which people, roles or agents, and how many?** [Users]
 
@@ -158,8 +144,6 @@ Software stream, RSE. A stream reviewer from the owning team may join for this p
 > **Repeats per:** need
 
 > **Show when:** `C0` includes `c`
-
-Data-science stream, DS. A stream reviewer from the owning team may join for this part.
 
 **{#A1} What is the scientific question, stated as something that can be answered with data?** [Scientific question]
 
@@ -246,23 +230,3 @@ Data-science stream, DS. A stream reviewer from the owning team may join for thi
 > **Repeats per:** need
 
 **{#raw_notes} Raw notes for this need** [What was said about this need — verbatim where it matters, quotes kept as spoken]
-
-*What belongs here:* the part of the conversation this need came out of. Anything that applies to
-the whole session goes in the session notes at the end instead.
-
-## Closing the capture
-
-- [ ] Read back the normalised answer(s) and acceptance criteria; agree on wording.
-- [ ] If C0 selected several streams, confirm the bundle: one requirement per stream and the order of dependencies.
-- [ ] Confirm testers, priority and needed-by date.
-- [ ] Tell the requester when to expect the DRS draft for confirmation and the next triage date.
-- [ ] Save the answers in the need folder, with the raw notes; the drafting agent and later reviewers read both.
-
-**{#session_notes} Raw notes for the session** [The interview as a whole — scope, sources, decisions and anything spanning several needs]
-
-## Interviewing tips
-
-- Users often arrive with a solution ("we need a spreadsheet template"). Record it under Context, then use C3 to find the need behind it.
-- Ask for one real example (a file, a run, a screenshot) rather than a general description.
-- Split into several requirements when parts have different streams, testers or acceptance criteria.
-- For external programmes, start from the deliverable text: it usually already contains the acceptance criterion.
