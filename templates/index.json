@@ -12,11 +12,11 @@
   {
     "id": "need-capture-template",
     "title": "Need Capture - long form",
-    "description": "The single instrument for collecting a need, for all three streams and both portfolios. Led by the portfolio manager in a live interview; the answers become a DRS.",
+    "description": "The long instrument for collecting a need, for all three streams and both portfolios. Questions only, with the stream modules selected by the routing answer.",
     "file": "templates/need-capture-template.md",
-    "version": "0527536c",
-    "sections": 16,
-    "questions": 62,
+    "version": "e5e04add",
+    "sections": 12,
+    "questions": 59,
     "order": 1
   },
   {

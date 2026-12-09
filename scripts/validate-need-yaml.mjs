@@ -143,6 +143,10 @@ for (const file of files) {
 
   const sections = new Map(tpl.sections.map((s) => [s.key, s]));
   const inRepeat = new Set(tpl.repeat ? tpl.repeat.sections.map((s) => s.key) : []);
+  // Questions are looked up by their own key, not by the section they happen to sit in, so the
+  // same checks hold for the short form and the long one.
+  const byKey = new Map();
+  for (const s of tpl.sections) for (const sl of s.slots) if (!byKey.has(sl.key)) byKey.set(sl.key, { s, sl });
 
   // Any key the template does not define is lost to "Other answers" in the app.
   const checkSection = (key, value, where) => {
@@ -176,7 +180,15 @@ for (const file of files) {
   if (tpl.repeat && !Array.isArray(needs)) {
     err(`answers.${tpl.repeat.key} must be a list, one entry per ${tpl.repeat.label}`);
   } else if (tpl.repeat) {
-    if (needs.length > 1) warn(`${needs.length} needs in one file — the hand-off is one need per file; split unless you meant a session archive`);
+    if (needs.length > 1) {
+      warn(`${needs.length} needs in one file — the hand-off is one need per file; split unless you meant a session archive`);
+      // The long form asks for the need ID once, in the capture metadata. That is right for one
+      // need per file and wrong for anything else, so say so rather than let the IDs collide.
+      const idSlot = byKey.get('need_id');
+      if (idSlot && !tpl.repeat.sections.includes(idSlot.s)) {
+        warn(`need_id is asked once, in ${idSlot.s.key} — all ${needs.length} needs in this file would carry the same ID`);
+      }
+    }
     needs.forEach((need, i) => {
       const where = `need ${i + 1}`;
       for (const [k, v] of Object.entries(need || {})) {
@@ -184,32 +196,37 @@ for (const file of files) {
         checkSection(k, v, where);
       }
       const sc = scope(tpl, doc.answers, i);
-      const val = (secKey, slotKey) => {
-        const s = sections.get(secKey);
-        const sl = s?.slots.find((x) => x.key === slotKey);
-        return sl ? { sl, v: getValue(sc, s, sl) } : null;
-      };
-      const filled = (secKey, slotKey) => { const t = val(secKey, slotKey); return !!t && isFilled(t.sl, t.v); };
+      const val = (slotKey) => { const t = byKey.get(slotKey); return t ? { sl: t.sl, v: getValue(sc, t.s, t.sl) } : null; };
+      const filled = (slotKey) => { const t = val(slotKey); return !!t && isFilled(t.sl, t.v); };
+      /** Is anything answered in the module a stream owns? Short form has one D0/S0/A0; the long form has D1-D6, S1-S7, A1-A7. */
+      const streamAnswered = (re) => [...byKey.keys()].some((k) => re.test(k) && filled(k));
 
       const label = { a: 'data', b: 'software', c: 'analysis' };
-      const streams = Object.entries(val('need', 'C0')?.v || {}).filter(([k, on]) => on && label[k]).map(([k]) => k);
-      const detail = { a: 'data_detail', b: 'software_detail', c: 'analysis_detail' };
-      const title = String(need?.need?.need_description || '').trim();
-      console.log(`  ${where}: ${need?.need?.need_id || '(no id)'} — ${title ? title.slice(0, 72) : '(no need statement)'}`);
-      if (!title) err(`${where}: need_description is empty — it is the need`);
+      const streams = Object.entries(val('C0')?.v || {}).filter(([k, on]) => on && label[k]).map(([k]) => k);
+      const detail = { a: /^D\d+$/, b: /^S\d+$/, c: /^A\d+$/ };
+      // The short form states the need in `need_description`; the long form dropped that field
+      // and states it in C3, "why do you need that".
+      const stmt = byKey.has('need_description') ? 'need_description' : 'C3';
+      const title = String(val(stmt)?.v || '').trim();
+      console.log(`  ${where}: ${val('need_id')?.v || '(no id)'} — ${title ? title.slice(0, 72) : '(no need statement)'}`);
+      if (!title) err(`${where}: ${stmt} is empty — it is the need`);
       if (!streams.length) err(`${where}: C0 has no box ticked, so the need cannot be routed`);
       if (streams.length > 1) warn(`${where}: C0 selects ${streams.length} streams (${streams.map((s) => label[s]).join(', ')}) — a bundle. Different testers or checks mean separate needs.`);
-      for (const s of streams) if (!filled(detail[s], { a: 'D0', b: 'S0', c: 'A0' }[s])) warn(`${where}: ${label[s]} ticked in C0 but ${detail[s]} is empty`);
-      if (!filled('need', 'C5')) warn(`${where}: no acceptance check (C5) — a need that cannot be tested cannot be closed`);
-      if (!filled('need', 'C6')) warn(`${where}: no tester named (C6)`);
-      if (!filled('need', 'C7')) warn(`${where}: no needed-by date or consequence (C7)`);
-      if (!filled('need', 'C11')) warn(`${where}: nothing marked out of scope (C11) — naming the boundary is what keeps a need small`);
-      if (!filled('need', 'raw_notes')) warn(`${where}: no raw_notes — the reviewer cannot check the answers against the source`);
+      for (const s of streams) if (!streamAnswered(detail[s])) warn(`${where}: ${label[s]} ticked in C0 but its module is empty`);
+      if (!filled('C5')) warn(`${where}: no acceptance check (C5) — a need that cannot be tested cannot be closed`);
+      if (!filled('C6')) warn(`${where}: no tester named (C6)`);
+      if (!filled('C7')) warn(`${where}: no needed-by date or consequence (C7)`);
+      if (!filled('C11')) warn(`${where}: nothing marked out of scope (C11) — naming the boundary is what keeps a need small`);
+      if (!filled('raw_notes')) warn(`${where}: no raw_notes — the reviewer cannot check the answers against the source`);
     });
   }
 
-  for (const k of ['project_id', 'project', 'date']) {
-    if (!String(doc.answers?.capture_details?.[k] ?? '').trim()) warn(`capture_details.${k} is empty`);
+  // Capture-level identity, wherever the template puts it: the short form calls it
+  // capture_details.project, the long form need_capture_metadata.project_name.
+  for (const k of ['project_id', 'project', 'project_name', 'date', 'bright_mission']) {
+    const t = byKey.get(k);
+    if (!t || tpl.repeat?.sections.includes(t.s)) continue;
+    if (!isFilled(t.sl, getValue(doc.answers, t.s, t.sl))) warn(`${t.s.key}.${k} is empty`);
   }
   if (undocumented.length) {
     warn(`no question written above ${undocumented.length === 1 ? 'this answer' : 'these answers'}: ${undocumented.join(', ')}. Run --skeleton and copy the \`# <key> — <question>\` comments, so the file reads without the template.`);

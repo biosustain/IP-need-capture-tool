@@ -69,7 +69,10 @@ export function interpret(prompt) {
   const [head, ...rest] = p.split(';');
   const note = rest.join(';').trim();
   const parts = head.split(/\s+\/\s+/).map((x) => x.trim()).filter(Boolean);
-  if (parts.length >= 2 && parts.length <= 7 && parts.every((x) => x.length <= 30 && !x.includes(','))) {
+  // Options may be long and may contain commas (mission names, for example); what keeps a prose
+  // prompt that happens to contain " / " from being read as a choice is that its parts end in
+  // sentence punctuation or run past a label's length.
+  if (parts.length >= 2 && parts.length <= 7 && parts.every((x) => x.length <= 120 && !/[.?!]$/.test(x))) {
     return { kind: 'choice', options: parts.map(cap), note: note || null, prompt: p };
   }
   if (/^(date|yyyy-mm-dd)$/i.test(p)) return { kind: 'date', prompt: p };
