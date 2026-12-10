@@ -28,8 +28,12 @@ answers:
         D0: Which entities, how they are identified, and against which standard.
 ```
 
-Two shapes this example does not show, because the short form has no question of either kind: a
-3+ column table exports as a list of row objects, and a `[A / B; note]` choice exports as
+A multiple choice — a prompt written `[Any of: A / B / C]`, as `mode` is — exports as a list of the
+options chosen, `mode: [Interview, Agent]`. A file that still carries the single value it was written
+with opens unchanged; it becomes a list the first time the answer is touched.
+
+Two further shapes this example does not show, because the short form has no question of either
+kind: a 3+ column table exports as a list of row objects, and a `[A / B; note]` choice exports as
 `{ choice: …, note: … }`.
 
 Unanswered questions are exported as empty strings, so open items stay visible.

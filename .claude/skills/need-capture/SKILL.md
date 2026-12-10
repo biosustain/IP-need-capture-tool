@@ -42,8 +42,10 @@ exact wording of every question. Per need it asks for:
 | `D0` / `S0` / `A0` | One paragraph of stream detail, only for the streams ticked in `C0` | Everything the delivery team already knows; the rest is asked at the specification step. **Producers and consumers belong here** — see below. |
 
 Capture-level fields (`project_id`, `project`, `portfolio_manager`, `mode`,
-`date`, `participants`) are the same in every file from one session. Set
-`mode: Agent`. Use the date of the conversation, not today.
+`date`, `participants`) are the same in every file from one session. `mode` is a
+list — one capture can be more than one of `Interview`, `Agent`, `Self-service` —
+so write `mode: [Agent]`, or `mode: [Interview, Agent]` when you are drafting from
+a session someone else ran. Use the date of the conversation, not today.
 
 ### Producers and consumers have no field of their own
 

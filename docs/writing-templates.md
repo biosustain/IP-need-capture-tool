@@ -17,6 +17,7 @@ questions from a few conventions:
 | …first cell plain text (e.g. `Project lead`) | Preset row with that label |
 | `[A / B / C]` | Single choice |
 | `[A / B; note]` | Single choice plus a note box |
+| `[Any of: A / B / C]` | Multiple choice — the same pills, any number of them on at once |
 | `[P0-P3]` | Choice P0, P1, P2, P3 |
 | `[Date]` or `[YYYY-MM-DD]` | Date picker |
 | `[a, b, c, d, or e]` (4+ short items) | Text with clickable suggestions |
@@ -52,10 +53,13 @@ Four forms are understood, each naming one question by its key:
 
 | Condition | True when |
 | --- | --- |
-| `C0 includes data` | that checkbox is ticked (`C0 includes data or software` for either) |
-| `C9 is yes` | a single-choice answer equals `yes` |
-| `C9 is not no` | it is anything other than `no` |
-| `D1 is answered` | the question has any answer |
+| `C0 includes data` | that checkbox is ticked, or that option is on in an `Any of:` choice (`C0 includes data or software` for either) |
+| `F1 is yes` | a single-choice answer equals `yes` |
+| `F1 is not no` | it is anything other than `no` |
+| `C9 is answered` | the question has any answer — the form to use for free text |
+
+A multiple choice answers into a list, so `includes` is the form that reads it; `is` compares against
+the whole selection joined together, which is rarely what you want.
 
 Because a condition names a question, give that question a stable key with `{#C0}`; otherwise the key
 is a slug of its wording and rewording the question silently breaks the condition. A condition naming

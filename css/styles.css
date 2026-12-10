@@ -217,7 +217,7 @@ textarea.input { min-height: 42px; }
 .pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .pill { font: inherit; font-size: .9rem; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); cursor: pointer; min-height: 36px; }
 .pill:hover { border-color: var(--ink-2); }
-.pill[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.pill[aria-checked="true"], .pill[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
 .choice-note { display: flex; flex-direction: column; gap: 8px; }
 .suggest { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
 .chip { font: inherit; font-size: .8rem; padding: 2px 10px; border-radius: 99px; border: 1px dashed var(--line-strong); background: transparent; color: var(--ink-2); cursor: pointer; }
@@ -248,6 +248,7 @@ dl.answers + dl.answers { margin-top: 10px; }
 dl.answers dt { color: var(--muted); font-size: .9rem; }
 dl.answers dd { margin: 0; overflow-wrap: anywhere; }
 .unanswered { color: var(--muted); font-style: italic; font-size: .9rem; }
+.tags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .tag { display: inline-block; padding: 0 9px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); font-size: .85rem; font-weight: 600; }
 .review-records { display: flex; flex-direction: column; gap: 10px; }
 .review-records .record dl { padding: 14px 16px; }

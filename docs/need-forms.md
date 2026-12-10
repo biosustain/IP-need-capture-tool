@@ -10,7 +10,7 @@ one is readable beside a file from the other, and both export the same `question
 | Fits on | one screen | twelve steps |
 | Use it | for most captures, and for anything an agent drafts | when a stream reviewer is in the room and the detail is being settled there and then |
 
-The long form opens with **Need capture metadata** — `need_id`, `bright_mission`, `project_id`, `project_name`, `portfolio_manager`, `mode`, `date`, `participants` — and then asks questions only: the routing question `C0` with its stream-module table, the eleven core questions, the stream module `C0` selects, and the conditional sections. It carries no checklists and no session note.
+The long form opens with **Need capture metadata** — `need_id`, `bright_mission`, `project_id`, `project_name`, `portfolio_manager`, `mode`, `date`, `participants` — and then asks questions only: the routing question `C0` with its stream-module table, the eleven core questions, the stream module `C0` selects, and the conditional sections. It carries no checklists and no session note. `mode` takes more than one value, because a capture is often more than one thing at once — an agent drafting from a transcript of an interview is `Interview` and `Agent` both — and it exports as a list.
 
 It has no `need_description` field: `C3`, *why do you need that*, **is** the need statement, so the one sentence and its provenance are written there. The app shows each question's code — `C0`, `C5`, `D4`, `IN2` — beside its label, so a comment about "C5" can be found on screen; the metadata fields and `raw_notes` are left bare.
 

@@ -4,7 +4,7 @@
     "title": "Need Capture — short form",
     "description": "One screen per need. Ten questions that a DRS can actually be drafted from, with the stream detail left to the specification step. Use this for most captures; the long form is for when a stream reviewer is in the room.",
     "file": "templates/need-capture-short.md",
-    "version": "eb44510a",
+    "version": "2b5b85bd",
     "sections": 6,
     "questions": 21,
     "order": 0
@@ -14,7 +14,7 @@
     "title": "Need Capture - long form",
     "description": "The long instrument for collecting a need, for all three streams and both portfolios. Questions only, with the stream modules selected by the routing answer.",
     "file": "templates/need-capture-template.md",
-    "version": "e5e04add",
+    "version": "87c8c2ea",
     "sections": 12,
     "questions": 59,
     "order": 1

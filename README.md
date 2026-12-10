@@ -38,6 +38,7 @@ on `file://`.
 
 ```bash
 node scripts/test-bundle.mjs            # bundle format: round trip and import planning
+node scripts/test-answers.mjs           # answer shapes, including the multiple choice
 node scripts/test-sort.mjs              # ordering of the start page's list
 ```
 
@@ -72,6 +73,7 @@ templates/                   needs statement (served) + specification shape + ge
 scripts/build-template-index.mjs   regenerates templates/index.json
 scripts/validate-need-yaml.mjs     checks a need file before it is opened in the app
 scripts/test-bundle.mjs            checks the bulk export/import bundle format
+scripts/test-answers.mjs           checks the answer shapes and the conditions that read them
 scripts/test-sort.mjs              checks the start page's ordering
 .claude/skills/need-capture/       agent skill: free text -> one need file per need
 docs/                        the documentation linked above

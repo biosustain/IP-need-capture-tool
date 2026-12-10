@@ -974,6 +974,7 @@ function fieldBlock(section, f, value, onValue) {
 
 function inputFor(id, spec, value, onValue) {
   if (spec.kind === 'choice') return choiceInput(id, spec, value, onValue);
+  if (spec.kind === 'multi') return multiInput(id, spec, value, onValue);
   if (spec.kind === 'date') {
     return h('input', { type: 'date', id, class: 'input date', value: value || '', onInput: (e) => onValue(e.target.value) });
   }
@@ -1012,6 +1013,25 @@ function choiceInput(id, spec, value, onValue) {
     h('textarea', { class: 'input', rows: 1, placeholder: cap(spec.note), 'aria-label': spec.note, value: cur.note, onInput: (e) => { grow(e.target); cur.note = e.target.value; emit(); } }));
 }
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** The same pills, any number of them on at once. The answer is a list, in template order. */
+function multiInput(id, spec, value, onValue) {
+  let cur = A.selected(value);
+  const options = [...spec.options, ...cur.filter((v) => !spec.options.includes(v))]; // keep imported values visible
+  const group = h('div', { class: 'pills', role: 'group', 'aria-labelledby': `${id}-label`, id });
+  const sync = () => group.querySelectorAll('.pill').forEach((p) => p.setAttribute('aria-pressed', String(cur.includes(p.dataset.v))));
+  options.forEach((opt) => group.append(h('button', {
+    type: 'button', class: 'pill', 'aria-pressed': String(cur.includes(opt)),
+    'data-v': opt,
+    onClick: () => {
+      cur = cur.includes(opt) ? cur.filter((x) => x !== opt) : [...cur, opt];
+      cur = options.filter((o) => cur.includes(o)); // template order, not click order
+      sync();
+      onValue([...cur]);
+    },
+  }, opt)));
+  return group;
+}
 
 function gridEditor(section, grid, value, onValue) {
   const rows = (Array.isArray(value) ? value : []).map((r) => ({ ...r }));
@@ -1265,6 +1285,10 @@ function valueNode(v) {
 
 function choiceValueNode(spec, v) {
   if (spec?.kind === 'choice' && typeof v === 'string' && v) return h('span', { class: 'tag' }, v);
+  if (spec?.kind === 'multi') {
+    const on = A.selected(v);
+    return on.length ? h('span', { class: 'tags' }, on.map((x) => h('span', { class: 'tag' }, x))) : unanswered();
+  }
   return valueNode(v);
 }
 

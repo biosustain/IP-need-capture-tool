@@ -17,7 +17,7 @@ order: 0
 | {#project_id} Project ID | [Stable identifier for the unit this capture covers] |
 | {#project} Project | [Readable name of the project, subproject or work package] |
 | {#portfolio_manager} Portfolio manager | [Ding for missions, Lea for external programmes] |
-| {#mode} Mode | [Interview / Agent / Self-service] |
+| {#mode} Mode | [Any of: Interview / Agent / Self-service] |
 | {#date} Date | [YYYY-MM-DD] |
 | {#participants} Participants | [Who was in the session, comma separated] |
 
