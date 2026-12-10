@@ -91,6 +91,13 @@ Answer keys come from the section headings and labels (`## Document Control` + `
 → `document_control.project_campaign`). Renaming a heading or label therefore changes its key.
 Older answer files still open, but the renamed answers appear under "Other answers".
 
+Changing what a question *asks for* is the other half of this, and it reaches drafts people already
+have open. Answers are not rewritten, they are read into the shape the question has now: text saved
+against a question that is now a choice with a note box goes into the note, unless it happens to be
+one of the options, in which case it is that choice. Without this a sentence someone wrote would
+appear as a pill of its own with nowhere to edit it. Prefer a prompt that can absorb the old answers
+over one that strands them, and when neither will do, give the new question a new key.
+
 To add a template:
 
 1. Copy `templates/needs-statement-template.md` to `templates/<id>.md` and edit it.

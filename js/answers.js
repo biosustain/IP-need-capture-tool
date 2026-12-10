@@ -16,12 +16,30 @@ export const FORMAT_VERSION = 1;
 
 export function getValue(answers, section, slot) {
   const v = answers?.[section.key]?.[slot.key];
-  if (v !== undefined) return v;
+  if (v !== undefined) return reshape(slot, v);
   if (slot.kind === 'grid') return initialRows(slot.item);
   if (slot.kind === 'multi') return [];
   if (slot.kind === 'checklist') return Object.fromEntries(slot.item.options.map((o) => [o.key, !!o.checked]));
   if (slot.kind === 'choice' && slot.item.input.note) return { choice: '', note: '' };
   return '';
+}
+
+/**
+ * An answer already saved, read into the shape its question has now. Rewording a question
+ * leaves its answers alone, but changing what it asks *for* can strand them: a question that
+ * was free text and is now a choice with a note box would otherwise show a sentence as a pill
+ * of its own, with nowhere to edit it. The sentence is something a person wrote — it belongs
+ * in the note. Nothing is written back; the draft takes this shape the next time it is saved.
+ */
+function reshape(slot, v) {
+  const spec = slot.item?.input;
+  if (slot.kind === 'choice' && spec?.note && typeof v === 'string' && v.trim()) {
+    const picked = spec.options.find((o) => norm(o) === norm(v));
+    return picked ? { choice: picked, note: '' } : { choice: '', note: v };
+  }
+  // The other way round: a choice that is free text now reads as the line it exports as.
+  if (slot.kind === 'text' && v && typeof v === 'object' && 'choice' in v) return choiceText(v);
+  return v;
 }
 
 export function choiceText(v) {

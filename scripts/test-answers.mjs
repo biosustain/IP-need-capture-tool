@@ -32,6 +32,8 @@ t('`Any of:` makes a multiple choice', () => {
 t('without it the same list is a single choice', () => assert.equal(interpret('Interview / Agent / Self-service').kind, 'choice'));
 t('prose that happens to contain a slash is still text', () => assert.equal(interpret('Any of: what you do today, and what breaks.').kind, 'text'));
 
+const automationOf = () => long.sections.find((s) => s.title.startsWith('Automation'));
+
 console.log('the long form');
 const mode = find(long, 'mode');
 const c9 = find(long, 'C9');
@@ -42,6 +44,19 @@ t('C9 is a choice with a note box', () => {
   assert.ok(c9.slot.item.input.note);
 });
 t('unanswered, it is an empty choice and an empty note', () => assert.deepEqual(A.getValue({}, c9.section, c9.slot), { choice: '', note: '' }));
+t('an answer saved while it was free text lands in the note, not a pill', () => {
+  // The question changed shape under drafts people already had open.
+  const saved = { [c9.section.key]: { C9: 'Read the run index only; a person approves any write.' } };
+  assert.deepEqual(A.getValue(saved, c9.section, c9.slot), { choice: '', note: 'Read the run index only; a person approves any write.' });
+});
+t('unless what was saved is one of the options', () => {
+  const saved = { [c9.section.key]: { C9: 'yes' } };
+  assert.deepEqual(A.getValue(saved, c9.section, c9.slot), { choice: 'Yes', note: '' });
+});
+t('and the section it gates opens on that', () => {
+  assert.equal(A.isAsked(automationOf(), { [c9.section.key]: { C9: 'yes' } }), true);
+  assert.equal(A.isAsked(automationOf(), { [c9.section.key]: { C9: 'a person does it by hand' } }), false);
+});
 t('the hand-off writes the choice and its note as one line', () => {
   const a = { [c9.section.key]: { C9: { choice: 'Yes', note: 'Read the run index; a person approves any write.' } } };
   assert.match(A.toQuestionnaireYAML(long, a, 0), /answer: Yes; Read the run index; a person approves any write\./);
@@ -70,7 +85,7 @@ t('a single value from an older file still opens', () => {
 });
 
 console.log('conditions');
-const automation = long.sections.find((s) => s.title.startsWith('Automation'));
+const automation = automationOf();
 const saidC9 = (choice, note = '') => ({ [c9.section.key]: { C9: { choice, note } } });
 t('Automation opens on C9 yes, and on nothing else', () => {
   assert.equal(automation.when.op, 'is');
