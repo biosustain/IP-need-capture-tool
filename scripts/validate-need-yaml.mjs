@@ -54,7 +54,7 @@ function commentFor(slot, pad) {
   if (slot.kind === 'checklist') {
     for (const o of slot.item.options) lines.push(`${pad}#     ${o.key} = ${o.label.replace(/^\([a-z]\)\s*/, '')}`);
   }
-  if (slot.kind === 'multi') lines.push(`${pad}#     any of: ${slot.item.input.options.join(', ')}`);
+  if (slot.kind === 'multi') lines.push(`${pad}#     any of: ${slot.item.input.options.join(', ')} — or your own, if none fit`);
   return lines.join('\n');
 }
 
@@ -174,8 +174,11 @@ for (const file of files) {
         if (!chosen.every((x) => typeof x === 'string')) {
           err(`${where}: "${key}.${k}" is a multiple choice; write it as a list of ${opts.join(' / ')}`);
         } else {
-          const known = new Map(opts.map((o) => [o.toLowerCase(), o]));
-          for (const x of chosen) if (!known.has(String(x).trim().toLowerCase())) err(`${where}: unknown option "${key}.${k}: ${x}" (expected ${opts.join(', ')})`);
+          // The form lets someone add an option the template does not list, so a value
+          // off the list is kept rather than dropped — worth a look, not an error.
+          const known = new Set(opts.map((o) => o.toLowerCase()));
+          const own = chosen.filter((x) => !known.has(String(x).trim().toLowerCase()));
+          if (own.length) warn(`${where}: "${key}.${k}" has ${own.length === 1 ? 'an option' : 'options'} the template does not offer: ${own.join(', ')} (it lists ${opts.join(', ')})`);
         }
       } else if (v != null && typeof v === 'object') {
         if (!('choice' in v)) err(`${where}: "${key}.${k}" should be a string`);

@@ -17,7 +17,7 @@ questions from a few conventions:
 | …first cell plain text (e.g. `Project lead`) | Preset row with that label |
 | `[A / B / C]` | Single choice |
 | `[A / B; note]` | Single choice plus a note box |
-| `[Any of: A / B / C]` | Multiple choice — the same pills, any number of them on at once |
+| `[Any of: A / B / C]` | Multiple choice — the same pills, any number of them on at once, plus a box for an option the list does not offer |
 | `[P0-P3]` | Choice P0, P1, P2, P3 |
 | `[Date]` or `[YYYY-MM-DD]` | Date picker |
 | `[a, b, c, d, or e]` (4+ short items) | Text with clickable suggestions |
@@ -59,7 +59,9 @@ Four forms are understood, each naming one question by its key:
 | `C9 is answered` | the question has any answer — the form to use for free text |
 
 A multiple choice answers into a list, so `includes` is the form that reads it; `is` compares against
-the whole selection joined together, which is rarely what you want.
+the whole selection joined together, which is rarely what you want. Remember that the list is open —
+someone may have added an option it does not name — so a condition on one is a condition on what the
+template offers, not on every answer possible.
 
 Because a condition names a question, give that question a stable key with `{#C0}`; otherwise the key
 is a slug of its wording and rewording the question silently breaks the condition. A condition naming

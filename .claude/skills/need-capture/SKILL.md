@@ -45,7 +45,9 @@ Capture-level fields (`project_id`, `project`, `portfolio_manager`, `mode`,
 `date`, `participants`) are the same in every file from one session. `mode` is a
 list — one capture can be more than one of `Interview`, `Agent`, `Self-service` —
 so write `mode: [Agent]`, or `mode: [Interview, Agent]` when you are drafting from
-a session someone else ran. Use the date of the conversation, not today.
+a session someone else ran. The list is open and the app keeps anything you put
+there, so prefer the three it offers and add your own only when none of them
+describes how the capture happened. Use the date of the conversation, not today.
 
 ### Producers and consumers have no field of their own
 

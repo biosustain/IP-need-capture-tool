@@ -48,6 +48,12 @@ t('the hand-off writes it as a lower-case list', () => {
   const doc = A.toQuestionnaireYAML(long, answers, 0);
   assert.match(doc, /mode:\n {2}- interview\n {2}- agent\n/);
 });
+t('an option the template does not offer is kept, not dropped', () => {
+  // The form lets someone add one; nothing downstream may quietly lose it.
+  const own = { [mode.section.key]: { mode: ['Interview', 'Workshop'] } };
+  assert.match(A.toQuestionnaireYAML(long, own, 0), /mode:\n {2}- interview\n {2}- workshop\n/);
+  assert.equal(A.choiceText(['Interview', 'Workshop']), 'Interview; Workshop');
+});
 t('a single value from an older file still opens', () => {
   const old = { [mode.section.key]: { mode: 'Interview' } };
   assert.equal(A.isFilled(mode.slot, 'Interview'), true);

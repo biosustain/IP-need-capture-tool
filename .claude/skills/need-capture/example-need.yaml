@@ -19,7 +19,7 @@ answers:
     # portfolio_manager — Portfolio manager
     portfolio_manager: Ding He (missions portfolio)
     # mode — Mode
-    #     any of: Interview, Agent, Self-service
+    #     any of: Interview, Agent, Self-service — or your own, if none fit
     mode: [Agent]
     # date — Date
     date: '2026-11-04'
