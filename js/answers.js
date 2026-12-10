@@ -70,7 +70,9 @@ export function isAsked(section, answers) {
     if (Array.isArray(v)) { const on = selected(v).map(norm); return w.values.some((x) => on.includes(norm(x))); }
     return w.values.some((x) => !!(v && typeof v === 'object' && v[x]));
   }
-  const cur = norm(choiceText(v));
+  // On a choice with a note box, the choice is the answer and the note is commentary:
+  // test the pills, or typing in the box would be enough to change what is asked.
+  const cur = norm(v && typeof v === 'object' && 'choice' in v ? v.choice : choiceText(v));
   const hit = w.values.some((x) => norm(x) === cur);
   return w.op === 'isnot' ? !hit : hit;
 }

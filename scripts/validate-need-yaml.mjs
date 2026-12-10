@@ -54,7 +54,12 @@ function commentFor(slot, pad) {
   if (slot.kind === 'checklist') {
     for (const o of slot.item.options) lines.push(`${pad}#     ${o.key} = ${o.label.replace(/^\([a-z]\)\s*/, '')}`);
   }
-  if (slot.kind === 'multi') lines.push(`${pad}#     any of: ${slot.item.input.options.join(', ')} — or your own, if none fit`);
+  // Joined with ` / ` as the template writes them, because an option may contain a comma.
+  if (slot.kind === 'multi') lines.push(`${pad}#     any of: ${slot.item.input.options.join(' / ')} — or your own, if none fit`);
+  if (slot.kind === 'choice') {
+    const note = slot.item.input.note;
+    lines.push(`${pad}#     one of: ${slot.item.input.options.join(' / ')}${note ? `; note: ${note}` : ''}`);
+  }
   return lines.join('\n');
 }
 
@@ -65,6 +70,7 @@ function skeleton(tpl) {
     if (slot.key === 'raw_notes') return `|\n${pad}  what was said, and what was never established`;
     if (slot.key === 'mode') return '[Agent]';
     if (slot.kind === 'multi') return '[]';
+    if (slot.kind === 'choice' && slot.item.input.note) return "{ choice: '', note: '' }";
     if (slot.key === 'need_id') return 'NEED-0001';
     if (slot.key === 'date') return "'YYYY-MM-DD'";
     return "''";

@@ -81,7 +81,7 @@ empty.
 
 *Probe if the answer is vague:* Have you seen another project solve this already?
 
-**{#C9} Should an agent be able to trigger, read or write this without a person?** [Which actions an agent should be able to take without a person — or that none should]
+**{#C9} Should an agent be able to trigger, read or write this without a person?** [Yes / No / Unsure; which actions, and which need a human check]
 
 *Probe if the answer is vague:* What would it need to know to do so safely?
 
@@ -195,7 +195,7 @@ empty.
 
 > **Repeats per:** need
 
-> **Show when:** `C9` is answered
+> **Show when:** `C9` is `yes`
 
 **{#AU1} Which actions may an agent take alone, and which need a human check?** [Autonomy boundary]
 
