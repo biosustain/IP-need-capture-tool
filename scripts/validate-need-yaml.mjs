@@ -48,12 +48,13 @@ function template(id) {
 /** The question for one slot, as the template puts it. */
 const questionOf = (slot) => slot.item.question || slot.item.label || slot.key;
 
-/** `# <key> — <question>`, plus one line per option on a checkbox list. */
+/** `# <key> — <question>`, plus one line per option on a checkbox or multi-select list. */
 function commentFor(slot, pad) {
   const lines = [`${pad}# ${slot.key} — ${questionOf(slot)}`];
   if (slot.kind === 'checklist') {
     for (const o of slot.item.options) lines.push(`${pad}#     ${o.key} = ${o.label.replace(/^\([a-z]\)\s*/, '')}`);
   }
+  if (slot.kind === 'multi') lines.push(`${pad}#     any of: ${slot.item.input.options.join(', ')} — or your own, if none fit`);
   return lines.join('\n');
 }
 
@@ -62,7 +63,8 @@ function skeleton(tpl) {
   const blank = (slot, pad) => {
     if (slot.kind === 'checklist') return `{ ${slot.item.options.map((o) => `${o.key}: false`).join(', ')} }`;
     if (slot.key === 'raw_notes') return `|\n${pad}  what was said, and what was never established`;
-    if (slot.key === 'mode') return 'Agent';
+    if (slot.key === 'mode') return '[Agent]';
+    if (slot.kind === 'multi') return '[]';
     if (slot.key === 'need_id') return 'NEED-0001';
     if (slot.key === 'date') return "'YYYY-MM-DD'";
     return "''";
@@ -163,6 +165,20 @@ for (const file of files) {
           for (const o of Object.keys(v)) if (!opts.has(o)) err(`${where}: unknown option "${key}.${k}.${o}" (expected ${[...opts].join(', ')})`);
         } else {
           err(`${where}: "${key}.${k}" is a checkbox list; write it as a map of option -> true, not ${Array.isArray(v) ? 'a list' : typeof v}`);
+        }
+      } else if (sl.kind === 'multi') {
+        // A list of the options as the template writes them; one bare string is accepted
+        // too, because that is what files written before the question allowed several say.
+        const opts = sl.item.input.options;
+        const chosen = Array.isArray(v) ? v : (v == null || v === '' ? [] : [v]);
+        if (!chosen.every((x) => typeof x === 'string')) {
+          err(`${where}: "${key}.${k}" is a multiple choice; write it as a list of ${opts.join(' / ')}`);
+        } else {
+          // The form lets someone add an option the template does not list, so a value
+          // off the list is kept rather than dropped — worth a look, not an error.
+          const known = new Set(opts.map((o) => o.toLowerCase()));
+          const own = chosen.filter((x) => !known.has(String(x).trim().toLowerCase()));
+          if (own.length) warn(`${where}: "${key}.${k}" has ${own.length === 1 ? 'an option' : 'options'} the template does not offer: ${own.join(', ')} (it lists ${opts.join(', ')})`);
         }
       } else if (v != null && typeof v === 'object') {
         if (!('choice' in v)) err(`${where}: "${key}.${k}" should be a string`);

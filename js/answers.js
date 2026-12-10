@@ -3,6 +3,7 @@
 // Answer shape: answers[sectionKey][slotKey] =
 //   text      -> "string"
 //   choice    -> "Option"            (or { choice, note } when the prompt has a note part)
+//   multi     -> [ "Option", ... ]    (a choice list written `[Any of: A / B / C]`)
 //   grid      -> [ { columnKey: value, ... }, ... ]
 //   checklist -> { itemKey: true|false }
 
@@ -17,17 +18,27 @@ export function getValue(answers, section, slot) {
   const v = answers?.[section.key]?.[slot.key];
   if (v !== undefined) return v;
   if (slot.kind === 'grid') return initialRows(slot.item);
+  if (slot.kind === 'multi') return [];
   if (slot.kind === 'checklist') return Object.fromEntries(slot.item.options.map((o) => [o.key, !!o.checked]));
   if (slot.kind === 'choice' && slot.item.input.note) return { choice: '', note: '' };
   return '';
 }
 
 export function choiceText(v) {
+  if (Array.isArray(v)) return v.filter((x) => x && String(x).trim()).join('; ');
   if (v && typeof v === 'object') return [v.choice, v.note].filter((x) => x && String(x).trim()).join('; ');
   return v ?? '';
 }
 
+/** A multi-select answer as a list, however it arrived (a list, or one value from an older file). */
+export function selected(v) {
+  if (Array.isArray(v)) return v.map((x) => String(x ?? '').trim()).filter(Boolean);
+  const one = String(v ?? '').trim();
+  return one ? [one] : [];
+}
+
 export function filledCell(v) {
+  if (Array.isArray(v)) return selected(v).length > 0;
   return v && typeof v === 'object' ? !!(v.choice || (v.note && v.note.trim())) : !!String(v ?? '').trim();
 }
 
@@ -55,7 +66,10 @@ export function isAsked(section, answers) {
   if (!w || w.missing || !w.slot) return true;
   const v = getValue(answers, w.section, w.slot);
   if (w.op === 'answered') return isFilled(w.slot, v);
-  if (w.op === 'includes') return w.values.some((x) => !!(v && typeof v === 'object' && v[x]));
+  if (w.op === 'includes') {
+    if (Array.isArray(v)) { const on = selected(v).map(norm); return w.values.some((x) => on.includes(norm(x))); }
+    return w.values.some((x) => !!(v && typeof v === 'object' && v[x]));
+  }
   const cur = norm(choiceText(v));
   const hit = w.values.some((x) => norm(x) === cur);
   return w.op === 'isnot' ? !hit : hit;
@@ -236,8 +250,19 @@ const EXPORT_ALIAS = { project_name: 'project' };
 // statement. Copy it into the hand-off header the playbook expects, and keep it in `answers`
 // too, so the question it was an answer to does not go missing.
 const EXPORT_COPY = { C3: 'need_description' };
-const LIST_FIELDS = new Set(['participants']);
+/** Written as a YAML list in the hand-off, whatever the form collected. */
+const LIST_FIELDS = new Set(['participants', 'mode']);
+/** Free text the hand-off splits into a list on commas. */
+const SPLIT_FIELDS = new Set(['participants']);
 const LOWER_FIELDS = new Set(['mode']);
+
+/** One hoisted identity field, in the shape the playbook prints it. */
+function topLevelValue(key, v) {
+  if (SPLIT_FIELDS.has(key)) return String(v || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const cast = (x) => (LOWER_FIELDS.has(key) ? String(x ?? '').toLowerCase() : x);
+  if (LIST_FIELDS.has(key)) return selected(v).map(cast);
+  return cast(v);
+}
 /** Free text that closes the file rather than sitting in the ID-keyed answer map. */
 const TRAILING = ['raw_notes'];
 /** Captured in the app, but not part of a single need's hand-off. */
@@ -254,6 +279,7 @@ function questionOf(slot) {
 /** One answer as the hand-off format wants it: scalars, or a list for multi-select. */
 function exportValue(slot, v) {
   if (slot.kind === 'checklist') return Object.entries(v || {}).filter(([, on]) => on).map(([k]) => k);
+  if (slot.kind === 'multi') return selected(v);
   if (slot.kind === 'grid') {
     return (Array.isArray(v) ? v : [])
       .map((row) => Object.fromEntries(Object.entries(row).filter(([, cell]) => filledCell(cell))))
@@ -305,9 +331,7 @@ export function toQuestionnaireYAML(tpl, answers, needIndex = null) {
       if (TRAILING.includes(sl.key)) { notes[sl.key] = String(v || ''); continue; }
       const key = EXPORT_ALIAS[sl.key] || sl.key;
       if (TOP_LEVEL.includes(key)) {
-        out[key] = LIST_FIELDS.has(key)
-          ? String(v || '').split(',').map((x) => x.trim()).filter(Boolean)
-          : (LOWER_FIELDS.has(key) ? String(v || '').toLowerCase() : v);
+        out[key] = topLevelValue(key, v);
         continue;
       }
       if (EXPORT_COPY[key] && !out[EXPORT_COPY[key]]) out[EXPORT_COPY[key]] = v;

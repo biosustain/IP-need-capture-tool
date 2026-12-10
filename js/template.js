@@ -9,6 +9,7 @@
 //   3+ column table with a [prompt] row           -> repeatable records (add/remove rows)
 //   - [ ] item                   -> checkbox
 //   [A / B / C]                  -> single choice (pills); [A / B; note] adds a note box
+//   [Any of: A / B / C]          -> multiple choice (pills); any number of options
 //   [P0-P3]                      -> single choice P0, P1, P2, P3
 //   [Date] or [YYYY-MM-DD]       -> date picker
 //   [a, b, c, d, or e]           -> free text with clickable suggestions
@@ -22,6 +23,7 @@ const PH_RE = /\[([^\]]+)\](?!\()/g;
 const hasPh = (s) => /\[[^\]]+\](?!\()/.test(String(s));
 const phText = (s) => plain(String(s).replace(PH_RE, '$1'));
 const ID_RE = /^([A-Za-z][A-Za-z0-9]*-)(\d+)$/;
+const MULTI_RE = /^\s*any of\s*:\s*/i;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // `{#C1}` pins a question's answer key, so conditions and downstream consumers can
@@ -33,7 +35,7 @@ export const stripKey = (s) => String(s ?? '').replace(KEY_MARK, '');
 const WHEN_RE = /^\s*(?:\*\*)?Show when:?(?:\*\*)?\s*(.+)$/is;
 const REPEAT_RE = /^\s*(?:\*\*)?Repeats per:?(?:\*\*)?\s*(.+)$/is;
 
-/** `C0 includes data` / `C9 is yes` / `C9 is not no` / `D1 is answered` */
+/** `C0 includes data` / `F1 is yes` / `F1 is not no` / `C9 is answered` */
 function parseWhen(text) {
   const src = plain(String(text).replace(/`/g, '')).trim().replace(/\.$/, '');
   let m = src.match(/^(\S+)\s+includes\s+(.+)$/i);
@@ -68,11 +70,15 @@ export function interpret(prompt) {
   }
   const [head, ...rest] = p.split(';');
   const note = rest.join(';').trim();
-  const parts = head.split(/\s+\/\s+/).map((x) => x.trim()).filter(Boolean);
+  // `Any of:` turns the same `A / B / C` list into a multi-select. It takes no note part:
+  // the answer is a list of options, so there is nothing a single note box would belong to.
+  const many = MULTI_RE.test(head);
+  const parts = head.replace(MULTI_RE, '').split(/\s+\/\s+/).map((x) => x.trim()).filter(Boolean);
   // Options may be long and may contain commas (mission names, for example); what keeps a prose
   // prompt that happens to contain " / " from being read as a choice is that its parts end in
   // sentence punctuation or run past a label's length.
   if (parts.length >= 2 && parts.length <= 7 && parts.every((x) => x.length <= 120 && !/[.?!]$/.test(x))) {
+    if (many) return { kind: 'multi', options: parts.map(cap), note: null, prompt: p };
     return { kind: 'choice', options: parts.map(cap), note: note || null, prompt: p };
   }
   if (/^(date|yyyy-mm-dd)$/i.test(p)) return { kind: 'date', prompt: p };
@@ -223,9 +229,12 @@ function toItems(b, section, sub, key) {
   return [{ type: 'content', block: b }];
 }
 
+/** The slot kind an input spec answers into: 'choice', 'multi', or plain 'text'. */
+const slotKind = (input) => (input.kind === 'choice' || input.kind === 'multi' ? input.kind : 'text');
+
 function field(section, key, label, raw, source) {
   const f = { type: 'field', key: key(label), label: plain(stripKey(label)), raw, input: interpret(phText(raw)), source };
-  section.slots.push({ kind: f.input.kind === 'choice' ? 'choice' : 'text', key: f.key, item: f });
+  section.slots.push({ kind: slotKind(f.input), key: f.key, item: f });
   return f;
 }
 
@@ -236,7 +245,7 @@ function kvTable(b, section, key) {
     const val = r[1] || '';
     if (hasPh(val)) {
       const f = { type: 'field', key: key(label), label: plain(stripKey(label)), raw: val, input: interpret(phText(val)), source: 'table' };
-      section.slots.push({ kind: f.input.kind === 'choice' ? 'choice' : 'text', key: f.key, item: f });
+      section.slots.push({ kind: slotKind(f.input), key: f.key, item: f });
       item.rows.push({ label: stripKey(label), field: f });
     } else {
       item.rows.push({ label: stripKey(label), value: val });

@@ -15,7 +15,7 @@ order: 1
 | {#project_id} Project ID | [Stable identifier for the unit this capture covers] |
 | {#project_name} Project name | [Readable name of the project, subproject or work package] |
 | {#portfolio_manager} Portfolio manager | [Ding for missions, Lea for external programmes] |
-| {#mode} Mode | [Interview / Agent / Self-service] |
+| {#mode} Mode | [Any of: Interview / Agent / Self-service] |
 | {#date} Date | [YYYY-MM-DD] |
 | {#participants} Participants | [Who was in the session, comma separated] |
 
@@ -81,7 +81,7 @@ empty.
 
 *Probe if the answer is vague:* Have you seen another project solve this already?
 
-**{#C9} Should an agent be able to trigger, read or write this without a person?** [Yes / No]
+**{#C9} Should an agent be able to trigger, read or write this without a person?** [Which actions an agent should be able to take without a person — or that none should]
 
 *Probe if the answer is vague:* What would it need to know to do so safely?
 
@@ -195,7 +195,7 @@ empty.
 
 > **Repeats per:** need
 
-> **Show when:** `C9` is `yes`
+> **Show when:** `C9` is answered
 
 **{#AU1} Which actions may an agent take alone, and which need a human check?** [Autonomy boundary]
 

@@ -974,6 +974,7 @@ function fieldBlock(section, f, value, onValue) {
 
 function inputFor(id, spec, value, onValue) {
   if (spec.kind === 'choice') return choiceInput(id, spec, value, onValue);
+  if (spec.kind === 'multi') return multiInput(id, spec, value, onValue);
   if (spec.kind === 'date') {
     return h('input', { type: 'date', id, class: 'input date', value: value || '', onInput: (e) => onValue(e.target.value) });
   }
@@ -1012,6 +1013,70 @@ function choiceInput(id, spec, value, onValue) {
     h('textarea', { class: 'input', rows: 1, placeholder: cap(spec.note), 'aria-label': spec.note, value: cur.note, onInput: (e) => { grow(e.target); cur.note = e.target.value; emit(); } }));
 }
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/**
+ * The same pills, any number of them on at once, and a box for an option the template
+ * does not offer. The answer is a list in template order, with anything added here —
+ * or arriving in an imported file — after it. An added option that nobody ticks is not
+ * an answer and is not kept: untick it and it goes, which is also how a typo is undone.
+ */
+function multiInput(id, spec, value, onValue) {
+  let cur = A.selected(value);
+  const extra = cur.filter((v) => !spec.options.includes(v));
+  const order = () => [...spec.options, ...extra.filter((v) => cur.includes(v))];
+  const group = h('div', { class: 'pills', role: 'group', 'aria-labelledby': `${id}-label`, id });
+
+  const emit = () => onValue(order().filter((o) => cur.includes(o)));
+  const toggle = (opt) => {
+    const goes = cur.includes(opt) && extra.includes(opt); // unticking an added option removes it
+    cur = cur.includes(opt) ? cur.filter((x) => x !== opt) : [...cur, opt];
+    if (goes) extra.splice(extra.indexOf(opt), 1);
+    draw(); emit();
+    if (goes) box.focus(); // its pill has gone; don't drop focus to the page
+  };
+
+  const box = h('input', {
+    type: 'text', class: 'pill-add', placeholder: 'Add another…', 'aria-label': 'Add an option not in the list',
+    onKeyDown: (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); add(true); }
+      if (e.key === 'Escape') { e.preventDefault(); box.value = ''; }
+    },
+    onBlur: () => add(false),
+  });
+
+  /** Take what is typed as an option and tick it. Matching one already offered just ticks it. */
+  function add(keepFocus) {
+    const typed = box.value.trim();
+    box.value = '';
+    if (!typed) return;
+    const known = order().find((o) => o.toLowerCase() === typed.toLowerCase());
+    const opt = known || typed;
+    if (!known) extra.push(opt);
+    if (!cur.includes(opt)) cur = [...cur, opt];
+    draw(); emit();
+    if (keepFocus) box.focus();
+  }
+
+  /**
+   * Pills for the options there are now, reusing the elements already on screen. Rebuilding
+   * them wholesale would be simpler, but a pill clicked while the box still holds text is
+   * destroyed by the blur that commits it, and the click never lands.
+   */
+  function draw() {
+    const have = new Map([...group.querySelectorAll('.pill')].map((p) => [p.dataset.v, p]));
+    for (const opt of order()) {
+      const pill = have.get(opt) || h('button', { type: 'button', class: 'pill', 'data-v': opt, onClick: () => toggle(opt) }, opt);
+      pill.setAttribute('aria-pressed', String(cur.includes(opt)));
+      group.insertBefore(pill, box); // already there: moves it into place
+      have.delete(opt);
+    }
+    for (const gone of have.values()) gone.remove();
+  }
+
+  group.append(box);
+  draw();
+  return group;
+}
 
 function gridEditor(section, grid, value, onValue) {
   const rows = (Array.isArray(value) ? value : []).map((r) => ({ ...r }));
@@ -1265,6 +1330,10 @@ function valueNode(v) {
 
 function choiceValueNode(spec, v) {
   if (spec?.kind === 'choice' && typeof v === 'string' && v) return h('span', { class: 'tag' }, v);
+  if (spec?.kind === 'multi') {
+    const on = A.selected(v);
+    return on.length ? h('span', { class: 'tags' }, on.map((x) => h('span', { class: 'tag' }, x))) : unanswered();
+  }
   return valueNode(v);
 }
 
