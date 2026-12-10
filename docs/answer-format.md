@@ -35,8 +35,9 @@ A file that still carries the single value it was written with opens unchanged; 
 first time the answer is touched.
 
 Two further shapes this example does not show, because the short form has no question of either
-kind: a 3+ column table exports as a list of row objects, and a `[A / B; note]` choice exports as
-`{ choice: …, note: … }`.
+kind: a 3+ column table exports as a list of row objects, and a `[A / B; note]` choice — the long
+form's `C9` — exports as `{ choice: …, note: … }`, which the DRS hand-off flattens onto one line,
+`Yes; read the run index, a person approves any write`.
 
 Unanswered questions are exported as empty strings, so open items stay visible.
 

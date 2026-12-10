@@ -54,14 +54,17 @@ Four forms are understood, each naming one question by its key:
 | Condition | True when |
 | --- | --- |
 | `C0 includes data` | that checkbox is ticked, or that option is on in an `Any of:` choice (`C0 includes data or software` for either) |
-| `F1 is yes` | a single-choice answer equals `yes` |
-| `F1 is not no` | it is anything other than `no` |
-| `C9 is answered` | the question has any answer — the form to use for free text |
+| `C9 is yes` | a single-choice answer equals `yes` |
+| `C9 is not no` | it is anything other than `no` |
+| `D1 is answered` | the question has any answer — the form for free text |
 
 A multiple choice answers into a list, so `includes` is the form that reads it; `is` compares against
 the whole selection joined together, which is rarely what you want. Remember that the list is open —
 someone may have added an option it does not name — so a condition on one is a condition on what the
 template offers, not on every answer possible.
+
+On a choice with a note box (`[Yes / No / Unsure; why]`, as `C9` is), `is` tests the pills alone.
+The note is commentary; if it counted, typing in it would be enough to change what is asked.
 
 Because a condition names a question, give that question a stable key with `{#C0}`; otherwise the key
 is a slug of its wording and rewording the question silently breaks the condition. A condition naming

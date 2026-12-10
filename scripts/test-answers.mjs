@@ -36,7 +36,16 @@ console.log('the long form');
 const mode = find(long, 'mode');
 const c9 = find(long, 'C9');
 t('mode is a multiple choice', () => assert.equal(mode.slot.kind, 'multi'));
-t('C9 is free text', () => assert.equal(c9.slot.kind, 'text'));
+t('C9 is a choice with a note box', () => {
+  assert.equal(c9.slot.kind, 'choice');
+  assert.deepEqual(c9.slot.item.input.options, ['Yes', 'No', 'Unsure']);
+  assert.ok(c9.slot.item.input.note);
+});
+t('unanswered, it is an empty choice and an empty note', () => assert.deepEqual(A.getValue({}, c9.section, c9.slot), { choice: '', note: '' }));
+t('the hand-off writes the choice and its note as one line', () => {
+  const a = { [c9.section.key]: { C9: { choice: 'Yes', note: 'Read the run index; a person approves any write.' } } };
+  assert.match(A.toQuestionnaireYAML(long, a, 0), /answer: Yes; Read the run index; a person approves any write\./);
+});
 t('an unanswered multiple choice is an empty list', () => assert.deepEqual(A.getValue({}, mode.section, mode.slot), []));
 t('and counts as unanswered', () => assert.equal(A.isFilled(mode.slot, []), false));
 
@@ -62,16 +71,33 @@ t('a single value from an older file still opens', () => {
 
 console.log('conditions');
 const automation = long.sections.find((s) => s.title.startsWith('Automation'));
-t('Automation waits on C9 being answered', () => assert.equal(automation.when.op, 'answered'));
-t('and is not asked while C9 is empty', () => assert.equal(A.isAsked(automation, {}), false));
-t('but is once C9 says anything', () => {
-  const a = { [c9.section.key]: { C9: 'Read only; a person approves writes.' } };
-  assert.equal(A.isAsked(automation, a), true);
+const saidC9 = (choice, note = '') => ({ [c9.section.key]: { C9: { choice, note } } });
+t('Automation opens on C9 yes, and on nothing else', () => {
+  assert.equal(automation.when.op, 'is');
+  assert.deepEqual(automation.when.values, ['yes']);
+  assert.equal(A.isAsked(automation, {}), false);
+  assert.equal(A.isAsked(automation, saidC9('Yes')), true);
+  assert.equal(A.isAsked(automation, saidC9('No')), false);
+  assert.equal(A.isAsked(automation, saidC9('Unsure')), false);
 });
+t('the pills decide it, not the note', () => {
+  // `is yes` tests the choice alone; against the choice and note joined it would never match.
+  assert.equal(A.isAsked(automation, saidC9('Yes', 'read only, and only the run index')), true);
+  assert.equal(A.isAsked(automation, saidC9('', 'yes')), false);
+});
+
+/** A condition the template does not currently use, built by hand to keep the operator honest. */
+const when = (ref, op, values, target) => ({ ref, op, values, src: `${ref} ${op}`, section: target.section, slot: target.slot });
 t('`includes` reads a multiple choice as well as a checkbox list', () => {
-  const when = { ...automation.when, ref: 'mode', op: 'includes', values: ['Agent'], section: mode.section, slot: mode.slot };
-  assert.equal(A.isAsked({ when }, answers), true);
-  assert.equal(A.isAsked({ when }, { [mode.section.key]: { mode: ['Interview'] } }), false);
+  const w = when('mode', 'includes', ['Agent'], mode);
+  assert.equal(A.isAsked({ when: w }, answers), true);
+  assert.equal(A.isAsked({ when: w }, { [mode.section.key]: { mode: ['Interview'] } }), false);
+});
+t('`answered` reads free text', () => {
+  const c11 = find(long, 'C11');
+  const w = when('C11', 'answered', [], c11);
+  assert.equal(A.isAsked({ when: w }, {}), false);
+  assert.equal(A.isAsked({ when: w }, { [c11.section.key]: { C11: 'Anything the LIMS already does.' } }), true);
 });
 
 console.log(`\n${pass} passed`);
