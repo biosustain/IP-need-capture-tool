@@ -191,18 +191,6 @@ empty.
 
 **{#PD4} Which models may see it?** [Permitted models]
 
-## Automation and agents
-
-> **Repeats per:** need
-
-> **Show when:** `C9` is answered
-
-**{#AU1} Which actions may an agent take alone, and which need a human check?** [Autonomy boundary]
-
-**{#AU2} What must be logged for audit?** [Audit log]
-
-**{#AU3} What should happen on failure?** [Failure behaviour]
-
 ## External programme
 
 > **Repeats per:** need

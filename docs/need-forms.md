@@ -30,7 +30,7 @@ stream ticked in `C0` adds one paragraph: `D0`, `S0` or `A0`.
 | `C9`, `C10` (agent access, DBTL and lifecycle stages) | classification the DRS drafting agent proposes and the portfolio manager confirms. `C9` survives as one flag in `F1`. |
 | `C4` (producers and consumers) | belongs with the stream detail; answer it in `D0` or `S0` where it is actually used |
 | Modules D, S, A — 20 questions | collapsed to one paragraph each. The 20 questions are specification detail: they are asked at phase 2 by the team that will deliver the thing, not at capture by someone who does not yet know which team that is. |
-| Instruments, Sharing and IP, Personal data, Automation, External programme — 18 questions | collapsed to five checkboxes (`F1`) plus one line (`F2`). The flag is what has to be known early, because it changes who must be in the room; the detail follows the flag. |
+| Instruments, Sharing and IP, Personal data, External programme — 15 questions | collapsed to five checkboxes (`F1`) plus one line (`F2`). The flag is what has to be known early, because it changes who must be in the room; the detail follows the flag. |
 | `session_notes` | the short form captures one need per file, so the session record has nowhere to live. Neither form asks for it any more: the long form dropped its *Closing the capture* section in the 2026-12-02 redesign, so a whole-session note belongs in `meta` or in the need's own `raw_notes`. |
 
 The cost of the short form is real and worth stating: a capture that stops at eleven questions

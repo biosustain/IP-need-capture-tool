@@ -56,7 +56,7 @@ Four forms are understood, each naming one question by its key:
 | `C0 includes data` | that checkbox is ticked, or that option is on in an `Any of:` choice (`C0 includes data or software` for either) |
 | `F1 is yes` | a single-choice answer equals `yes` |
 | `F1 is not no` | it is anything other than `no` |
-| `C9 is answered` | the question has any answer — the form to use for free text |
+| `D1 is answered` | the question has any answer — the form to use for free text |
 
 A multiple choice answers into a list, so `includes` is the form that reads it; `is` compares against
 the whole selection joined together, which is rarely what you want. Remember that the list is open —

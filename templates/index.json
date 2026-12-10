@@ -14,9 +14,9 @@
     "title": "Need Capture - long form",
     "description": "The long instrument for collecting a need, for all three streams and both portfolios. Questions only, with the stream modules selected by the routing answer.",
     "file": "templates/need-capture-template.md",
-    "version": "87c8c2ea",
-    "sections": 12,
-    "questions": 59,
+    "version": "2298d8d2",
+    "sections": 11,
+    "questions": 56,
     "order": 1
   },
   {

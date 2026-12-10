@@ -61,17 +61,28 @@ t('a single value from an older file still opens', () => {
 });
 
 console.log('conditions');
-const automation = long.sections.find((s) => s.title.startsWith('Automation'));
-t('Automation waits on C9 being answered', () => assert.equal(automation.when.op, 'answered'));
-t('and is not asked while C9 is empty', () => assert.equal(A.isAsked(automation, {}), false));
-t('but is once C9 says anything', () => {
-  const a = { [c9.section.key]: { C9: 'Read only; a person approves writes.' } };
-  assert.equal(A.isAsked(automation, a), true);
+const moduleD = long.sections.find((s) => s.title.startsWith('Module D'));
+t('Module D hangs off the routing answer', () => {
+  assert.equal(moduleD.when.op, 'includes');
+  assert.deepEqual(moduleD.when.values, ['a']);
 });
+t('and is not asked until that box is ticked', () => {
+  const routing = find(long, 'C0');
+  assert.equal(A.isAsked(moduleD, {}), false);
+  assert.equal(A.isAsked(moduleD, { [routing.section.key]: { C0: { a: true } } }), true);
+});
+
+/** A condition the template does not currently use, built by hand to keep the operator honest. */
+const when = (ref, op, values, target) => ({ ref, op, values, src: `${ref} ${op}`, section: target.section, slot: target.slot });
 t('`includes` reads a multiple choice as well as a checkbox list', () => {
-  const when = { ...automation.when, ref: 'mode', op: 'includes', values: ['Agent'], section: mode.section, slot: mode.slot };
-  assert.equal(A.isAsked({ when }, answers), true);
-  assert.equal(A.isAsked({ when }, { [mode.section.key]: { mode: ['Interview'] } }), false);
+  const w = when('mode', 'includes', ['Agent'], mode);
+  assert.equal(A.isAsked({ when: w }, answers), true);
+  assert.equal(A.isAsked({ when: w }, { [mode.section.key]: { mode: ['Interview'] } }), false);
+});
+t('`answered` reads free text', () => {
+  const w = when('C9', 'answered', [], c9);
+  assert.equal(A.isAsked({ when: w }, {}), false);
+  assert.equal(A.isAsked({ when: w }, { [c9.section.key]: { C9: 'Read only; a person approves writes.' } }), true);
 });
 
 console.log(`\n${pass} passed`);
