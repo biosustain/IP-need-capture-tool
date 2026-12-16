@@ -23,6 +23,8 @@ requirements. See [From needs to requirements](docs/needs-to-requirements.md).
   own name, progress and place in the sort order.
 - **Export, import and delete in bulk** — move a whole set of captures as one bundle file, bring
   them back the same way, or clear a shared machine.
+- **Versions and merging** — every exported file says which version it is, so an edit a stakeholder
+  sends back is merged question by question, and earlier versions can be compared and restored.
 - **Add a template** by dropping a `.md` file into [`templates/`](templates/).
 
 ## Run locally
@@ -40,6 +42,7 @@ on `file://`.
 node scripts/test-bundle.mjs            # bundle format: round trip and import planning
 node scripts/test-answers.mjs           # answer shapes, including the multiple choice
 node scripts/test-sort.mjs              # ordering of the start page's list
+node scripts/test-versions.mjs          # versions: fingerprints, stamps, merging an edit
 ```
 
 ## Documentation
@@ -49,6 +52,7 @@ The detail lives in [`docs/`](docs/), so this page stays readable.
 | | |
 | --- | --- |
 | [Using the app](docs/using-the-app.md) | The start page, several captures at once, bulk export, import and delete, and how answers reach the team. |
+| [Versions and merging edits](docs/versions.md) | Keeping versions of a capture, and merging an edited file a stakeholder sends back. |
 | [Two need forms](docs/need-forms.md) | Short form against long form: what each asks, what the short one drops, and why. |
 | [The capture skill](docs/capture-skill.md) | Turning a transcript or notes into one need file per need, and checking it before anyone reads it. |
 | [From needs to requirements](docs/needs-to-requirements.md) | Why this collects needs rather than requirements, and what each of the two YAML exports is for. |
@@ -65,6 +69,7 @@ index.html, css/, js/        the app
   js/template.js             Markdown template -> questionnaire model
   js/answers.js              answer model, YAML/JSON/Markdown export, import
   js/sort.js                 ordering the start page's list (pure, no DOM)
+  js/versions.js             versions: fingerprints, export stamp, three-way merge (pure, no DOM)
   js/app.js                  views and routing
 assets/bright-mark.png       BRIGHT Biofoundry mark (favicon + header)
 vendor/js-yaml.mjs           js-yaml 4.2.0
@@ -75,6 +80,7 @@ scripts/validate-need-yaml.mjs     checks a need file before it is opened in the
 scripts/test-bundle.mjs            checks the bulk export/import bundle format
 scripts/test-answers.mjs           checks the answer shapes and the conditions that read them
 scripts/test-sort.mjs              checks the start page's ordering
+scripts/test-versions.mjs          checks versions and merging
 .claude/skills/need-capture/       agent skill: free text -> one need file per need
 docs/                        the documentation linked above
 .github/workflows/pages.yml  deploys the site to GitHub Pages

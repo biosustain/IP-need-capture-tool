@@ -541,6 +541,8 @@ export function draftFromDocument(doc) {
     createdAt: d.created_at || doc.meta?.exported_at || null,
     updatedAt: d.updated_at || doc.meta?.exported_at || null,
     version: doc.template?.version || undefined,
+    // Which need this is a version of, across browsers and people (`meta.revision`, by the versions feature).
+    lineage: typeof doc.meta?.revision?.lineage === 'string' && doc.meta.revision.lineage ? doc.meta.revision.lineage : null,
   };
 }
 

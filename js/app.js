@@ -2,6 +2,7 @@ import { inline, esc, renderBlock, plain } from './markdown.js';
 import { loadTemplate, fetchText, rowSpecs, newRow, slug } from './template.js';
 import * as A from './answers.js';
 import * as S from './sort.js';
+import * as V from './versions.js';
 
 // ---------------------------------------------------------------- config & state
 
@@ -30,6 +31,8 @@ const state = {
   drafts: new Map(),    // draft id -> { id, templateId, title, answers, createdAt, updatedAt, version }
   sort: null,           // how the start page's list is ordered; read from storage at boot
   opened: null,         // { doc, tpl, name }
+  pendingMerge: null,   // { draftId, doc, name, baseHash, choices } — an edit being reviewed
+  mergeQueue: [],       // further edits from the same import, reviewed one after another
 };
 
 const app = document.getElementById('app');
@@ -140,6 +143,8 @@ async function route() {
       A.migrateNeeds(tpl, draft.answers); // answers saved before the template repeated
       A.migrateNotes(tpl, draft.answers);  // ... and before the notes were split per need
       if (b === 'review') return renderDraftReview(draft, tpl);
+      if (b === 'versions') return renderVersions(draft, tpl, parts[3] || null);
+      if (b === 'merge') return renderMerge(draft, tpl);
       const idx = Math.max(0, parseInt(b || '0', 10) || 0);
       // Sections in the repeated block always address a need; default to the first.
       const repeats = !!tpl.repeat && tpl.repeat.sections.includes(tpl.sections[idx]);
@@ -207,6 +212,8 @@ function deleteDraft(id) {
   flushSave = null;
   state.drafts.delete(id);
   store.del(draftKey(id));
+  store.del(VPREFIX + id);
+  store.del(VTOP + id);
 }
 
 function duplicateDraft(d) {
@@ -325,8 +332,11 @@ async function renderHome() {
     tpls.set(id, await getTemplate(id).catch(() => null));
   }));
 
+  // Copies of one need show as one row; counts are of needs, not copies.
+  const groups = groupDrafts(drafts, tpls);
+  const copied = groups.filter((g) => g.length > 1);
   const counts = {};
-  for (const d of drafts) counts[d.templateId] = (counts[d.templateId] || 0) + 1;
+  for (const g of groups) counts[g[0].templateId] = (counts[g[0].templateId] || 0) + 1;
 
   const fileInput = h('input', { type: 'file', accept: '.yaml,.yml,.json', class: 'visually-hidden', id: 'open-file', onChange: (e) => openFile(e.target.files[0]) });
 
@@ -359,6 +369,12 @@ async function renderHome() {
       h('p', { class: 'lede' }, 'Pick a questionnaire and answer it section by section. Your answers are saved in this browser as you go, so you can stop and come back — and you can keep one going per project. When you are done, review your answers and send them to us, or export a copy as YAML or Markdown.')),
     drafts.length ? h('h2', { class: 'label-heading' }, 'In progress') : null,
     drafts.length ? bulkBar(drafts, tpls, listHost) : null,
+    copied.length ? h('div', { class: 'note fold-note' },
+      h('span', {}, copied.length === 1
+        ? `One need is saved more than once (${copied[0].length} copies).`
+        : `${copied.length} needs are saved more than once.`,
+      ' Folding keeps the most recently saved copy and turns the others into its versions, where they can still be compared or restored.'),
+      h('button', { class: 'btn small primary', type: 'button', onClick: () => openFoldDialog(copied, tpls) }, copied.length === 1 ? 'Fold into one need' : `Fold all ${copied.length}`)) : null,
     drafts.length ? listHost : null,
     h('h2', { class: 'label-heading' }, drafts.length ? 'Capture new needs' : 'Questionnaires'),
     h('div', { class: 'tpl-grid' }, cards),
@@ -445,9 +461,9 @@ function firstNeedId(tpl, answers) {
 
 /** Order `drafts` by the stored choice and draw them into `host`. */
 function drawList(host, drafts, tpls) {
-  const by = new Map(drafts.map((d) => [d.id, d]));
-  const order = S.sortRows(drafts.map((d) => sortRow(d, tpls.get(d.templateId))), state.sort);
-  host.replaceChildren(...order.map((r) => draftRow(by.get(r.id), tpls.get(by.get(r.id).templateId))));
+  const groups = new Map(groupDrafts(drafts, tpls).map((g) => [g[0].id, g]));
+  const order = S.sortRows([...groups.values()].map((g) => sortRow(g[0], tpls.get(g[0].templateId))), state.sort);
+  host.replaceChildren(...order.map((r) => { const g = groups.get(r.id); return draftRow(g[0], tpls.get(g[0].templateId), g, tpls); }));
   autosize(host);
 }
 
@@ -527,7 +543,7 @@ function openDeleteDialog(picked, tpls) {
   const backup = () => {
     const docs = picked.map((d) => {
       const tpl = tpls.get(d.templateId);
-      return tpl ? A.buildBundleDocument(tpl, d.answers, d) : A.buildRawBundleDocument(d);
+      return tpl ? stampBundleDocument(A.buildBundleDocument(tpl, d.answers, d), tpl, d) : A.buildRawBundleDocument(d);
     });
     download(`need-capture-${n}-questionnaires-${new Date().toISOString().slice(0, 10)}.yaml`,
       A.toBundleYAML(A.buildBundle(docs)), 'application/yaml');
@@ -573,7 +589,7 @@ function exportBundleMenu(drafts, tpls) {
     if (!picked.length) return toast('Nothing selected to export.', 'error');
     const docs = picked.map((d) => {
       const tpl = tpls.get(d.templateId);
-      return tpl ? A.buildBundleDocument(tpl, d.answers, d) : A.buildRawBundleDocument(d);
+      return tpl ? stampBundleDocument(A.buildBundleDocument(tpl, d.answers, d), tpl, d) : A.buildRawBundleDocument(d);
     });
     const missing = docs.filter((x) => x.meta.template_unavailable).length;
     if (fmt === 'yaml') download(`need-capture-${picked.length}-questionnaires-${stamp}.yaml`, A.toBundleYAML(A.buildBundle(docs)), 'application/yaml');
@@ -626,22 +642,41 @@ function transferCard(drafts, tpls) {
 async function importFiles(files) {
   if (!files?.length) return;
   const incoming = [];
+  const edits = [];
   const problems = [];
+  const read = [];
   for (const f of files) {
     try {
-      for (const doc of A.parseBundle(await f.text())) incoming.push(A.draftFromDocument(doc));
+      for (const doc of A.parseBundle(await f.text())) read.push({ doc, name: f.name });
     } catch (e) { problems.push(`${f.name}: ${e.message}`); }
   }
-  if (!incoming.length) {
+  // Need IDs are read through the template, for the files and for the captures already here.
+  await Promise.all([...new Set([...read.map((r) => r.doc.template?.id), ...listDrafts().map((d) => d.templateId)].filter(Boolean))]
+    .map((id) => getTemplate(id).catch(() => null)));
+  for (const { doc, name } of read) {
+    const d = A.draftFromDocument(doc);
+    // Not a backup of a draft that is here, but another copy of a need that is: it becomes
+    // a version of that need, and is merged if it has something new, rather than a second row.
+    const target = !(d.id && readDraft(d.id)) ? findSameNeed(d.lineage, d.templateId, d.answers) : null;
+    if (target) { edits.push({ draftId: target.id, doc, name }); continue; }
+    d.doc = doc; // to seed its versions from the file's stamp; not stored
+    d.fileName = name;
+    incoming.push(d);
+  }
+  if (!incoming.length && !edits.length) {
     return toast(problems[0] || 'Nothing to import from those files.', 'error');
+  }
+  if (!incoming.length) {
+    if (problems.length) toast(problems.join(' · '), 'error');
+    return startMerges(edits);
   }
   // Titles come from the template where the file did not carry one.
   await Promise.all([...new Set(incoming.map((d) => d.templateId).filter(Boolean))]
     .map((id) => getTemplate(id).catch(() => null)));
-  openImportDialog(incoming, problems);
+  openImportDialog(incoming, problems, edits);
 }
 
-function openImportDialog(incoming, problems) {
+function openImportDialog(incoming, problems, edits = []) {
   const existing = new Set(listDrafts().map((d) => d.id));
   const clashes = incoming.filter((d) => d.id && existing.has(d.id)).length;
   let mode = 'replace';
@@ -686,11 +721,14 @@ function openImportDialog(incoming, problems) {
     h('ul', { class: 'import-list' }, rows),
     problems.length ? h('div', { class: 'note' }, h('strong', {}, `${problems.length} file${problems.length === 1 ? '' : 's'} could not be read: `), problems.join(' · ')) : null,
     clashes ? modeChoice : null,
+    edits.length ? h('div', { class: 'note' }, h('strong', {}, `${edits.length} ${edits.length === 1 ? 'is an edit' : 'are edits'} of ${edits.length === 1 ? 'a need' : 'needs'} you already have: `),
+      edits.map((e) => labelFor(readDraft(e.draftId), tplIfLoaded(readDraft(e.draftId)?.templateId))).join(' · '),
+      '. You will review the changes in each before anything is merged.') : null,
     h('div', { class: 'dialog-actions' },
       h('button', { class: 'btn', type: 'button', onClick: close }, 'Cancel'),
       h('button', {
         class: 'btn primary', type: 'button',
-        onClick: () => { close(); applyImport(incoming, mode); },
+        onClick: () => { close(); applyImport(incoming, mode, edits); },
       }, 'Import'))));
   document.body.append(dlg);
   dlg.showModal();
@@ -699,7 +737,7 @@ function openImportDialog(incoming, problems) {
 /** The template only if it is already parsed — the dialog renders without awaiting. */
 const tplIfLoaded = (id) => (id ? state.loaded.get(id) || null : null);
 
-function applyImport(incoming, mode) {
+function applyImport(incoming, mode, edits = []) {
   const existing = new Set(listDrafts().map((d) => d.id));
   const plan = A.planImport(incoming, existing, mode);
   let added = 0, replaced = 0, skipped = 0, refused = 0;
@@ -721,6 +759,16 @@ function applyImport(incoming, mode) {
       updatedAt: d.updatedAt || now,
       version: d.version,
     };
+    // One draft per need in a browser: a second copy of a need already here starts its own line.
+    const prior = p.action === 'replace' ? readDraft(id) : null;
+    if (prior?.lineage) rec.lineage = prior.lineage;
+    else if (d.lineage && !findByLineage(d.lineage)) rec.lineage = d.lineage;
+    if (prior?.aliases) rec.aliases = prior.aliases;
+    // The answers being replaced are kept as a version before they go.
+    const tplHere = tplIfLoaded(rec.templateId);
+    if (prior && tplHere && hasContent(tplHere, prior) && !readVersions(id).some((v) => v.hash === currentHash(tplHere, prior))) {
+      addVersion(tplHere, prior, { source: 'saved', note: `Before importing ${d.fileName || 'a file'}` });
+    }
     if (p.action === 'replace') replaced++; else added++;
     existing.add(id);
     state.drafts.set(id, rec);
@@ -728,14 +776,103 @@ function applyImport(incoming, mode) {
       toast('This browser would not store them — check that site data is allowed.', 'error');
       return route();
     }
+    const tpl = tplIfLoaded(rec.templateId);
+    if (tpl && d.doc && rec.lineage === d.lineage) seedVersions(tpl, rec, d.doc);
+    // Every imported copy is a version from the moment it arrives.
+    if (tpl && d.doc && !readVersions(id).some((v) => v.hash === currentHash(tpl, rec) && v.answers)) {
+      const st = V.readStamp(d.doc);
+      addVersion(tpl, rec, {
+        source: 'received', by: st.by || d.doc.meta?.submitted_by?.name || '', at: st.at || null, theirRev: st.rev,
+        note: st.note ? `${st.note} · ${d.fileName}` : `Imported from ${d.fileName}`,
+      });
+    }
   }
   const said = [added && `${added} imported`, replaced && `${replaced} replaced`, skipped && `${skipped} skipped`,
     refused && `${refused} could not be read`].filter(Boolean).join(' · ');
   toast(said || 'Nothing imported', refused > 0 && added + replaced === 0 ? 'error' : 'info');
+  if (edits.length) return startMerges(edits);
   route();
 }
 
-function draftRow(d, tpl) {
+/**
+ * Captures that are copies of one need, newest saved first in each group. Two captures are the
+ * same need when one was stamped as a version of the other (or folded into it), or when they
+ * share a template and need IDs.
+ */
+function groupDrafts(drafts, tpls) {
+  const keysOf = (d) => {
+    const nk = needKey(d, tpls.get(d.templateId));
+    return [...[lineageOf(d), ...(d.aliases || [])].map((l) => `L:${d.templateId}:${l}`), nk && `N:${nk}`];
+  };
+  return V.groupCopies(drafts, keysOf).map((g) => g.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''))));
+}
+
+function openFoldDialog(groups, tpls) {
+  const dlg = h('dialog', { class: 'dialog wide', 'aria-labelledby': 'fold-title' });
+  const close = () => { dlg.close(); dlg.remove(); };
+  dlg.addEventListener('cancel', () => setTimeout(() => dlg.remove(), 0));
+  const extra = groups.reduce((a, g) => a + g.length - 1, 0);
+  dlg.append(h('div', { class: 'dialog-body' },
+    h('h2', { id: 'fold-title' }, groups.length === 1 ? 'Fold into one need?' : `Fold ${groups.length} needs?`),
+    h('p', {}, `The most recently saved copy of each need stays on the start page. The other ${extra === 1 ? 'copy becomes one of its versions' : `${extra} copies become its versions`}, together with any versions they had, and leave the list.`),
+    h('ul', { class: 'import-list' }, groups.map((g) => {
+      const tpl = tpls.get(g[0].templateId);
+      return h('li', {},
+        h('span', { class: 'import-name' }, labelFor(g[0], tpl)),
+        h('span', { class: 'badge' }, 'kept'),
+        h('span', { class: 'import-tpl small muted' }, `last saved ${fmtTime(g[0].updatedAt)} · folds in ${g.length - 1}: `,
+          g.slice(1).map((x) => `${labelFor(x, tpl)} (${fmtTime(x.updatedAt)})`).join(', ')));
+    })),
+    h('p', { class: 'small muted' }, 'Nothing is deleted outright: each folded copy can be compared with the current answers, or restored, from Versions.'),
+    h('div', { class: 'dialog-actions' },
+      h('button', { class: 'btn', type: 'button', onClick: close }, 'Cancel'),
+      h('button', {
+        class: 'btn primary', type: 'button',
+        onClick: () => {
+          close();
+          let n = 0;
+          for (const g of groups) { const tpl = tpls.get(g[0].templateId); if (tpl && foldInto(tpl, g[0], g.slice(1))) n++; }
+          toast(n ? `${n} need${n === 1 ? '' : 's'} folded` : 'Nothing was folded', n ? 'info' : 'error');
+          route();
+        },
+      }, 'Fold'))));
+  document.body.append(dlg);
+  dlg.showModal();
+}
+
+/** Each copy, and every version it had, becomes a version of `target`; then the copy's row goes. */
+function foldInto(tpl, target, others) {
+  if (hasContent(tpl, target) && !readVersions(target.id).some((v) => v.hash === currentHash(tpl, target))) {
+    addVersion(tpl, target, { source: 'saved', note: 'Before folding in other copies' });
+  }
+  const list = readVersions(target.id);
+  const have = new Set(list.filter((v) => v.answers).map((v) => v.hash));
+  const aliases = new Set(target.aliases || []);
+  for (const o of others.slice().reverse()) { // oldest first, so the list reads in order
+    const name = labelFor(o, tpl);
+    for (const v of readVersions(o.id)) {
+      if (!v.answers || have.has(v.hash)) continue;
+      list.push({ ...v, rev: null, source: 'added', note: [v.note, `from the copy “${name}”${v.rev != null ? `, where it was v${v.rev}` : ''}`].filter(Boolean).join(' · ') });
+      have.add(v.hash);
+    }
+    const answers = normAnswers(tpl, o.answers);
+    const hash = V.fingerprint(answers);
+    if (!have.has(hash)) {
+      list.push({ rev: null, hash, parent: null, by: '', at: o.updatedAt || o.createdAt || new Date().toISOString(), note: `The copy “${name}”, folded in`, source: 'added', answers });
+      have.add(hash);
+    }
+    aliases.add(lineageOf(o));
+    for (const a of o.aliases || []) aliases.add(a);
+  }
+  if (!writeVersions(target.id, list)) return false;
+  aliases.delete(lineageOf(target));
+  target.aliases = [...aliases];
+  if (!writeDraft(target)) return false;
+  for (const o of others) deleteDraft(o.id);
+  return true;
+}
+
+function draftRow(d, tpl, group = [d], tpls = null) {
   const base = `#/q/${encodeURIComponent(d.id)}`;
   const prog = tpl ? A.progress(tpl, d.answers) : null;
   const done = prog ? prog.reduce((a, p) => a + p.done, 0) : 0;
@@ -743,11 +880,13 @@ function draftRow(d, tpl) {
   const pct = total ? Math.round((100 * done) / total) : 0;
   const tplTitle = tpl?.title || state.index.find((t) => t.id === d.templateId)?.title || d.templateId;
 
+  // A folded row ticks every copy behind it, so a bulk export or delete never leaves one out.
   const pick = h('input', {
     type: 'checkbox', checked: selected.has(d.id), 'data-pick': d.id, class: 'q-pick',
     'aria-label': `Include “${labelFor(d, tpl)}” in a bulk export`,
-    onChange: (e) => { e.target.checked ? selected.add(d.id) : selected.delete(d.id); refreshBulkBar(listDrafts()); },
+    onChange: (e) => { for (const x of group) e.target.checked ? selected.add(x.id) : selected.delete(x.id); refreshBulkBar(listDrafts()); },
   });
+  const nv = readVersions(d.id).length;
 
   return h('article', { class: 'card q-item' },
     pick,
@@ -756,8 +895,13 @@ function draftRow(d, tpl) {
       h('p', { class: 'q-meta' },
         tplTitle,
         prog ? h('span', {}, ' · ', `${done} of ${total} answered`) : h('span', {}, ' · —'),
-        d.updatedAt ? h('span', { class: 'muted' }, ' · last saved ', fmtTime(d.updatedAt)) : null),
-      prog ? h('div', { class: 'bar' }, h('span', { style: `width:${pct}%` })) : null),
+        d.updatedAt ? h('span', { class: 'muted' }, ' · last saved ', fmtTime(d.updatedAt)) : null,
+        nv && tpl ? h('span', {}, ' · ', h('a', { href: `${base}/versions` }, `${nv} version${nv === 1 ? '' : 's'}`)) : null),
+      prog ? h('div', { class: 'bar' }, h('span', { style: `width:${pct}%` })) : null,
+      group.length > 1 ? h('p', { class: 'q-copies small' },
+        h('span', { class: 'badge' }, `${group.length} copies`),
+        ' Also saved as: ', group.slice(1).map((x) => `“${labelFor(x, tpl)}” (${fmtTime(x.updatedAt)})`).join(', '), ' ',
+        h('button', { class: 'link-btn fold-link', type: 'button', onClick: () => openFoldDialog([group], tpls || new Map([[d.templateId, tpl]])) }, 'Fold into one need')) : null),
     h('div', { class: 'q-actions' },
       h('a', { class: 'btn primary', href: base }, 'Continue'),
       h('a', { class: 'btn ghost', href: `${base}/review` }, 'Review'),
@@ -765,6 +909,7 @@ function draftRow(d, tpl) {
         h('summary', { class: 'btn ghost icon', 'aria-label': `More actions for ${labelFor(d, tpl)}` }, '⋯'),
         h('div', { class: 'menu-list' },
           h('button', { class: 'menu-item', type: 'button', onClick: () => promptRename(d, tpl) }, 'Rename…'),
+          tpl ? h('a', { class: 'menu-item', href: `${base}/versions` }, 'Versions') : null,
           h('button', { class: 'menu-item', type: 'button', onClick: () => { duplicateDraft(d); toast('Duplicated'); route(); } }, 'Duplicate'),
           h('button', {
             class: 'menu-item danger', type: 'button',
@@ -900,6 +1045,8 @@ function renderForm(draft, tpl, idx, needIdx) {
         h('summary', { class: 'btn ghost icon', 'aria-label': 'More actions' }, '⋯'),
         h('div', { class: 'menu-list' },
           h('button', { class: 'menu-item', type: 'button', onClick: () => promptRename(draft, tpl) }, 'Rename…'),
+          h('button', { class: 'menu-item', type: 'button', onClick: () => openSaveVersionDialog(tpl, draft) }, 'Save a version…'),
+          h('a', { class: 'menu-item', href: `${base}/versions` }, 'Versions'),
           h('label', { for: 'import-file', class: 'menu-item' }, 'Load answers from file…'),
           h('button', { class: 'menu-item', type: 'button', onClick: () => copyLink(tpl) }, 'Copy link to this questionnaire'),
           h('button', {
@@ -1135,11 +1282,19 @@ async function importInto(draft, tpl, file) {
   if (!file) return;
   try {
     const doc = A.parseDocument(await file.text());
+    const st = V.readStamp(doc);
+    const key = needKey(draft, tpl);
+    const sameNeed = hasLineage(draft, st.lineage) || (key && key === needKey({ templateId: doc.template.id || tpl.id, answers: doc.answers }, tpl));
+    if (sameNeed && hasContent(tpl, draft)) return startMerges([{ draftId: draft.id, doc, name: file.name }]);
     if (doc.template.id && doc.template.id !== tpl.id && !confirm(`This file was made with “${doc.template.title || doc.template.id}”, not “${tpl.title}”. Load matching answers anyway?`)) return;
-    if (hasContent(tpl, draft) && !confirm('Replace the answers in this questionnaire with the ones in this file?')) return;
+    if (hasContent(tpl, draft) && !confirm('Replace the answers in this questionnaire with the ones in this file? The current answers are kept as a version first.')) return;
+    if (hasContent(tpl, draft) && !readVersions(draft.id).some((v) => v.hash === currentHash(tpl, draft))) {
+      addVersion(tpl, draft, { source: 'saved', note: `Before loading ${file.name}` });
+    }
     draft.answers = doc.answers;
     saveDraft(draft, true, tpl.version);
-    toast('Answers loaded');
+    const v = addVersion(tpl, draft, { source: 'received', by: st.by || doc.meta?.submitted_by?.name || '', note: `Loaded from ${file.name}`, at: st.at || null });
+    toast(v ? `Answers loaded and saved as ${revLabel(v)}` : 'Answers loaded');
     route();
   } catch (e) { toast(e.message, 'error'); }
 }
@@ -1175,8 +1330,10 @@ function exportMenu(get) {
     return [tpl.id, name ? slug(name).slice(0, 40) : null, new Date().toISOString().slice(0, 10)].filter(Boolean).join('-');
   };
   const run = (fmt) => {
-    const { tpl, answers, meta, need } = get();
-    const doc = A.buildDocument(tpl, answers, meta);
+    const { tpl, answers, meta, need, draft } = get();
+    // A file that leaves as YAML or JSON may come back edited, so it says which version it is.
+    const stamp = draft && ['yaml', 'json', 'copy'].includes(fmt) ? revisionMeta(tpl, draft, true) : {};
+    const doc = A.buildDocument(tpl, answers, { ...meta, ...stamp });
     if (fmt === 'yaml') download(`${fileBase()}.yaml`, A.toYAML(doc), 'application/yaml');
     if (fmt === 'json') download(`${fileBase()}.json`, A.toJSON(doc), 'application/json');
     if (fmt === 'md') download(`${fileBase()}.md`, A.toMarkdown(tpl, answers, meta), 'text/markdown');
@@ -1234,6 +1391,7 @@ function renderDraftReview(draft, tpl) {
   const done = prog.reduce((a, p) => a + p.done, 0), total = prog.reduce((a, p) => a + p.total, 0);
   const actions = [
     h('a', { class: 'btn', href: base }, '← Keep editing'),
+    h('a', { class: 'btn ghost', href: `${base}/versions` }, versionsButtonLabel(draft)),
     exportMenu(() => ({ tpl, draft, answers: draft.answers, meta: {} })),
     h('button', { class: 'btn primary', type: 'button', onClick: () => openSendDialog(draft, tpl) }, 'Send your answers'),
   ];
@@ -1272,6 +1430,8 @@ function renderOpened() {
         // Always a new questionnaire, so opening someone's file never touches your own.
         const d = createDraft(tpl.id, JSON.parse(JSON.stringify(doc.answers)));
         d.version = tpl.version;
+        const st = V.readStamp(doc);
+        if (st.lineage && !findByLineage(st.lineage)) { d.lineage = st.lineage; seedVersions(tpl, d, doc); }
         saveDraft(d, true);
         location.hash = `#/q/${encodeURIComponent(d.id)}`;
       },
@@ -1281,7 +1441,22 @@ function renderOpened() {
   }
 
   let banner = null;
-  if (!tpl) banner = h('p', { class: 'note' }, `The template “${doc.template.id || 'unknown'}” is not available here, so answers are shown as recorded.`);
+  const st = V.readStamp(doc);
+  const mine = tpl ? findSameNeed(st.lineage, doc.template.id || tpl.id, doc.answers) : null;
+  const sameAsMine = mine && mine.templateId === tpl.id && currentHash(tpl, mine) === V.fingerprint(normAnswers(tpl, doc.answers));
+  if (sameAsMine) {
+    banner = h('div', { class: 'note merge-offer' },
+      h('div', { class: 'merge-offer-head' },
+        h('p', {}, 'This file is the same as ', h('strong', {}, labelFor(mine, tpl)), ', saved in this browser.'),
+        h('a', { class: 'btn small', href: `#/q/${encodeURIComponent(mine.id)}` }, 'Open yours')),
+      h('p', { class: 'merge-offer-hint' }, 'The answers match yours exactly, so there is nothing to merge.'));
+  } else if (mine && mine.templateId === tpl.id) {
+    banner = h('div', { class: 'note merge-offer' },
+      h('div', { class: 'merge-offer-head' },
+        h('p', {}, 'This file is another version of ', h('strong', {}, labelFor(mine, tpl)), ', saved in this browser.'),
+        h('button', { class: 'btn small primary', type: 'button', onClick: () => startMerges([{ draftId: mine.id, doc, name }]) }, 'Merge as new version')),
+      h('p', { class: 'merge-offer-hint' }, 'This goes through the differences question by question for you to decide what to keep and what not to. Then it is saved as a new version. Your answers and the file are both kept in Versions first, so nothing is lost. To keep the file as a separate need instead, use Edit a copy.'));
+  } else if (!tpl) banner = h('p', { class: 'note' }, `The template “${doc.template.id || 'unknown'}” is not available here, so answers are shown as recorded.`);
   else if (doc.template.version && doc.template.version !== tpl.version) banner = h('p', { class: 'note' }, 'These answers were made with an earlier version of the template. Answers are matched by question; anything that no longer matches is listed at the end.');
 
   mount(tpl
@@ -1371,11 +1546,603 @@ function genericValue(v) {
   return valueNode(v);
 }
 
+// ---------------------------------------------------------------- versions
+//
+// A need goes out to stakeholders as a file and comes back edited, sometimes after you
+// have changed it too. With no server, two things make that tractable: every exported
+// file carries a stamp (`meta.revision`) saying which version it is and which it came
+// from, and this browser keeps the answers of each version under `ipreq.v.<draft id>`.
+// An edit that comes back is then compared with the version both sides started from,
+// question by question, so only the questions changed on both sides need a decision.
+
+const VPREFIX = 'ipreq.v.';
+/** The highest version number ever given, so a deleted number is never handed out again. */
+const VTOP = 'ipreq.vtop.';
+const MERGE_HELP_KEY = 'ipreq.mergehelp';
+const ME_KEY = 'ipreq.me';
+const myName = () => store.get(ME_KEY) || '';
+/** The need's identity across browsers and people: its own id, unless it arrived with one. */
+const lineageOf = (d) => d.lineage || d.id;
+
+function readVersions(id) {
+  try { const v = JSON.parse(store.get(VPREFIX + id) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
+}
+function writeVersions(id, list) {
+  if (store.set(VPREFIX + id, JSON.stringify(list))) return true;
+  toast('This browser has no room to keep another version. Export a backup, then delete captures you no longer need.', 'error');
+  return false;
+}
+
+/** Answers in the shape a file holds them, so a version and an export fingerprint alike. */
+const normAnswers = (tpl, answers) => A.normalizeAnswers(tpl, JSON.parse(JSON.stringify(answers || {})));
+const currentHash = (tpl, draft) => V.fingerprint(normAnswers(tpl, draft.answers));
+/** The newest numbered version: what the next one follows from. */
+const latestOf = (list) => list.reduce((best, v) => (v.rev != null && (!best || v.rev > best.rev) ? v : best), null);
+const nextRev = (id, list = readVersions(id)) => Math.max(latestOf(list)?.rev || 0, Number(store.get(VTOP + id)) || 0) + 1;
+const revLabel = (v) => (v.rev != null ? `v${v.rev}` : 'Earlier');
+const shortHash = (x) => String(x || '').slice(0, 8);
+
+function versionsButtonLabel(draft) {
+  const n = readVersions(draft.id).length;
+  return n ? `Versions (${n})` : 'Versions';
+}
+
+const hasLineage = (d, lineage) => !!lineage && (lineageOf(d) === lineage || (d.aliases || []).includes(lineage));
+
+function findByLineage(lineage) {
+  if (!lineage) return null;
+  return listDrafts().find((d) => hasLineage(d, lineage)) || null; // newest saved first
+}
+
+/**
+ * The need IDs a capture carries, with its template: what makes two unstamped copies the same
+ * need. A capture with no need ID has no such identity, and is never matched by it.
+ */
+function needKey(d, tpl) {
+  if (!tpl || !d?.answers) return null;
+  const n = A.needCount(tpl, d.answers);
+  const ids = new Set();
+  for (let i = 0; i < (n || 1); i++) {
+    const id = answerAt(tpl, d.answers, n ? i : null, 'need_id').toUpperCase();
+    if (id) ids.add(id);
+  }
+  return ids.size ? `${d.templateId}::${[...ids].sort().join('|')}` : null;
+}
+
+/** The capture here that a file or copy is a version of: by its stamp first, then by need ID. */
+function findSameNeed(lineage, templateId, answers, except = null) {
+  const drafts = listDrafts().filter((d) => d.id !== except);
+  const byStamp = lineage ? drafts.find((d) => hasLineage(d, lineage)) : null;
+  if (byStamp) return byStamp;
+  const key = needKey({ templateId, answers }, tplIfLoaded(templateId));
+  return key ? drafts.find((d) => needKey(d, tplIfLoaded(d.templateId)) === key) || null : null;
+}
+
+/**
+ * An incoming copy is kept as a version the moment it arrives — before any merge is decided,
+ * so cancelling the merge still leaves it in the list. Your answers as they were are kept first.
+ */
+function recordIncoming(tpl, draft, { doc, name }) {
+  const theirs = normAnswers(tpl, doc.answers);
+  const hash = V.fingerprint(theirs);
+  const same = hash === currentHash(tpl, draft);
+  const have = readVersions(draft.id).find((v) => v.hash === hash && v.answers);
+  if (have) return { version: have, knownBefore: true, same };
+  // The same answers as yours: one version, not a copy of yours and then the file.
+  if (!same && hasContent(tpl, draft) && !readVersions(draft.id).some((v) => v.hash === currentHash(tpl, draft))) {
+    addVersion(tpl, draft, { source: 'saved', note: `Before importing ${name}` });
+  }
+  const st = V.readStamp(doc);
+  const base = V.findBase(st, readVersions(draft.id));
+  const version = addVersion(tpl, draft, {
+    source: 'received', answers: theirs, dedupe: false, parent: base?.hash || null,
+    by: st.by || (st.editedOutside ? '' : doc.meta?.submitted_by?.name) || '',
+    note: [st.note, same ? `Imported from ${name}, the same as your answers` : `Imported from ${name}`].filter(Boolean).join(' · '),
+    at: st.at || null, theirRev: st.rev,
+  });
+  return { version, knownBefore: false, same };
+}
+
+/** Keep the current answers (or `answers`) as a new numbered version. Unchanged answers are not repeated. */
+function addVersion(tpl, draft, { source, note = '', by = myName(), answers = null, parent, at = null, theirRev = null, dedupe = true } = {}) {
+  const list = readVersions(draft.id);
+  const ans = answers ? JSON.parse(JSON.stringify(answers)) : normAnswers(tpl, draft.answers);
+  const hash = V.fingerprint(ans);
+  const last = latestOf(list);
+  if (dedupe && last && last.hash === hash) return last;
+  const v = {
+    rev: nextRev(draft.id, list), hash, parent: parent === undefined ? (last?.hash || null) : parent,
+    by, at: at || new Date().toISOString(), note, source, answers: ans,
+  };
+  if (theirRev != null) v.their_rev = theirRev;
+  list.push(v);
+  return writeVersions(draft.id, list) ? v : null;
+}
+
+/**
+ * `meta.revision` and `meta.history` for a file about to leave. With `record`, answers
+ * not yet kept as a version become one, so a file sent out can always be merged back.
+ */
+function revisionMeta(tpl, draft, record) {
+  const lineage = lineageOf(draft);
+  const hash = currentHash(tpl, draft);
+  let list = readVersions(draft.id);
+  let v = [...list].reverse().find((x) => x.hash === hash && x.rev != null) || null;
+  if (!v && record) { v = addVersion(tpl, draft, { source: 'exported', note: 'Exported' }); list = readVersions(draft.id); }
+  if (!v) {
+    const last = latestOf(list);
+    return { revision: { lineage, rev: null, hash, ...(last ? { parent: last.hash } : {}) }, history: V.historyStamp(list, hash) };
+  }
+  return { revision: V.revisionStamp(lineage, v), history: V.historyStamp(list.filter((x) => x.rev != null && x.rev < v.rev), v.hash) };
+}
+
+/** A bundle entry is stamped too, but a backup is not a hand-off: no version is recorded for it. */
+function stampBundleDocument(doc, tpl, draft) {
+  Object.assign(doc.meta, revisionMeta(tpl, draft, false));
+  return doc;
+}
+
+/** A capture that arrived as a stamped file starts its list with what the file says about itself. */
+function seedVersions(tpl, draft, doc) {
+  const st = V.readStamp(doc);
+  if (!st.lineage || readVersions(draft.id).length) return;
+  const list = (Array.isArray(doc.meta.history) ? doc.meta.history : []).filter((x) => x && x.hash).map((x) => ({
+    rev: Number.isFinite(Number(x.rev)) ? Number(x.rev) : null, hash: String(x.hash), parent: null,
+    by: x.by || '', at: x.at || null, note: x.note || '', source: 'history', answers: null,
+  }));
+  const r = doc.meta.revision;
+  if (st.editedOutside) {
+    list.push({ rev: r.rev ?? null, hash: r.hash, parent: r.parent || null, by: r.by || '', at: r.at || null, note: r.note || '', source: 'history', answers: null });
+  } else {
+    const answers = normAnswers(tpl, doc.answers);
+    list.push({ rev: r.rev ?? null, hash: V.fingerprint(answers), parent: r.parent || null, by: r.by || '', at: r.at || doc.meta.exported_at || new Date().toISOString(), note: r.note || '', source: 'received', answers });
+  }
+  writeVersions(draft.id, list);
+}
+
+const SOURCE_LABEL = {
+  saved: 'Saved here', exported: 'Exported', received: 'Received', merged: 'Merged',
+  restored: 'Restored', added: 'Earlier copy', history: 'From the file’s history',
+};
+
+/** Where in the questionnaire a path points, and how to show it. */
+function questionAt(tpl, path) {
+  const inNeed = typeof path[1] === 'number';
+  const [secKey, slotKey] = inNeed ? [path[2], path[3]] : [path[0], path[1]];
+  const section = tpl.sections.find((x) => x.key === secKey) || null;
+  const slot = section?.slots.find((x) => x.key === slotKey) || null;
+  const label = slot ? plain(slot.item.label || slot.item.question || slotKey) : String(slotKey ?? secKey);
+  return { section, slot, label, key: slotKey ?? secKey, need: inNeed ? path[1] : null };
+}
+
+function pathHeading(tpl, answers, path) {
+  const q = questionAt(tpl, path);
+  const where = q.need != null
+    ? `${cap1(tpl.repeat?.label || 'need')} ${q.need + 1}${needLabel(tpl, answers, q.need) ? ` · ${clip(needLabel(tpl, answers, q.need), 48)}` : ''}`
+    : (q.section?.title || '');
+  return h('div', { class: 'merge-q' },
+    where ? h('p', { class: 'small muted merge-where' }, where) : null,
+    h('h3', {}, ...withId(q.key, q.label)));
+}
+
+/** An answer as one line of text, whatever its shape, for comparing and merging. */
+function answerText(slot, v) {
+  if (V.isEmpty(v)) return '';
+  if (slot?.kind === 'checklist') return (slot.item.options || []).filter((o) => v?.[o.key]).map((o) => plain(o.label)).join('; ');
+  if (slot?.kind === 'grid' && Array.isArray(v)) {
+    return v.filter((r) => !V.isEmpty(r)).map((r) => (slot.item.columns || [])
+      .map((c) => [plain(c.label), A.choiceText(r[c.key])]).filter(([, x]) => String(x).trim())
+      .map(([l, x]) => `${l}: ${x}`).join(' · ')).join('\n');
+  }
+  if (v && typeof v === 'object' && !Array.isArray(v) && !('choice' in v)) return JSON.stringify(v);
+  return String(A.choiceText(v));
+}
+const answerBox = (text) => (text ? h('div', { class: 'pre' }, text) : unanswered());
+
+function diffNode(before, after) {
+  return h('p', { class: 'diff pre' }, V.wordDiff(before, after).map((r) => (r.op === '=' ? r.text
+    : h(r.op === '-' ? 'del' : 'ins', { class: r.op === '-' ? 'diff-del' : 'diff-ins' }, r.text))));
+}
+
+// ---- the Versions page
+
+function renderVersions(draft, tpl, compareHash) {
+  const base = `#/q/${encodeURIComponent(draft.id)}`;
+  const list = readVersions(draft.id);
+  const cur = normAnswers(tpl, draft.answers);
+  const curHash = V.fingerprint(cur);
+  if (compareHash) {
+    const v = list.find((x) => x.hash === compareHash && x.answers);
+    if (v) return renderCompare(draft, tpl, v, cur);
+  }
+
+  const fileInput = (id, onFiles, multiple) => h('input', {
+    type: 'file', accept: '.yaml,.yml,.json', class: 'visually-hidden', id, multiple: multiple || null,
+    onChange: (e) => { const files = [...e.target.files]; e.target.value = ''; onFiles(files); },
+  });
+  const actions = [
+    h('a', { class: 'btn', href: `${base}/review` }, '← Review'),
+    h('button', { class: 'btn', type: 'button', onClick: () => openSaveVersionDialog(tpl, draft, () => route()) }, 'Save a version…'),
+    h('details', { class: 'menu' },
+      h('summary', { class: 'btn' }, 'From a file ▾'),
+      h('div', { class: 'menu-list' },
+        h('label', { class: 'menu-item', for: 'merge-file' }, 'Merge someone’s edit…'),
+        h('label', { class: 'menu-item', for: 'older-file' }, 'Add an older file as an earlier version…'))),
+    fileInput('merge-file', (files) => mergeFromFile(tpl, draft, files[0])),
+    fileInput('older-file', (files) => addOlderFiles(tpl, draft, files), true),
+  ];
+
+  const byPrev = new Map(list.filter((v) => v.answers).map((v) => [v.hash, v]));
+  const ordered = list.slice().sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')) || (b.rev ?? -1) - (a.rev ?? -1));
+  const latest = latestOf(list);
+
+  const rows = ordered.map((v) => {
+    const isCur = v.hash === curHash && v.answers;
+    const prev = v.parent && byPrev.get(v.parent);
+    const changed = prev && v.answers ? V.changedPaths(prev.answers, v.answers).length : null;
+    const who = [v.by, v.their_rev != null ? `their v${v.their_rev}` : null].filter(Boolean).join(' · ');
+    return h('li', { class: `ver-row${isCur ? ' current' : ''}${v.answers ? '' : ' muted'}` },
+      h('div', { class: 'ver-rev' }, revLabel(v)),
+      h('div', { class: 'ver-main' },
+        h('div', { class: 'ver-line' },
+          who ? h('strong', {}, who) : null,
+          v.at ? h('span', { class: 'small muted' }, fmtTime(v.at)) : null,
+          h('span', { class: `ver-chip ver-${v.source}` }, SOURCE_LABEL[v.source] || v.source)),
+        v.note ? h('p', { class: 'ver-note' }, v.note) : null,
+        h('p', { class: 'small muted mono' }, shortHash(v.hash),
+          changed != null ? ` · ${changed} question${changed === 1 ? '' : 's'} changed from ${revLabel(prev)}` : '',
+          v.answers ? '' : ' · its answers are not in this browser')),
+      h('div', { class: 'ver-actions' },
+        isCur ? h('span', { class: 'ver-current' }, 'Current') : null,
+        !isCur && v.answers ? [
+          h('a', { class: 'btn small', href: `${base}/versions/${encodeURIComponent(v.hash)}` }, 'Compare with current'),
+          h('button', { class: 'btn small', type: 'button', onClick: () => restoreVersion(tpl, draft, v) }, 'Restore'),
+        ] : null,
+        h('button', { class: 'btn small danger', type: 'button', 'aria-label': `Delete ${revLabel(v)}`, onClick: () => deleteVersion(draft, v) }, 'Delete')));
+  });
+
+  const dirty = !list.some((v) => v.hash === curHash && v.answers);
+  const head = dirty
+    ? h('li', { class: 'ver-row unsaved' },
+      h('div', { class: 'ver-rev' }, 'Now'),
+      h('div', { class: 'ver-main' },
+        h('div', { class: 'ver-line' }, h('strong', {}, 'Current answers'), h('span', { class: 'ver-chip' }, 'Not a version yet')),
+        h('p', { class: 'ver-note' }, latest ? `Changed since ${revLabel(latest)}. They become a version when you save one, export, or merge an edit.` : 'Nothing is versioned yet. Save a version to make these answers v1, the starting point the others are compared with.')),
+      h('div', { class: 'ver-actions' },
+        h('button', { class: 'btn small primary', type: 'button', onClick: () => openSaveVersionDialog(tpl, draft, () => route()) }, 'Save a version…')))
+    : null;
+
+  mount(h('div', { class: 'page narrow doc' },
+    docHeader(labelFor(draft, tpl), 'Versions', `${tpl.title} · ${list.length} version${list.length === 1 ? '' : 's'} kept in this browser`, actions),
+    h('p', { class: 'muted small ver-intro' }, 'A version is kept each time you export this questionnaire as YAML or JSON, merge someone’s edit, restore an earlier version, or press Save a version. Exported files say which version they are, so an edited copy that comes back can be merged question by question.'),
+    h('ol', { class: 'ver-list' }, head, rows),
+    list.length ? null : h('p', { class: 'muted' }, 'No versions yet.')));
+}
+
+function renderCompare(draft, tpl, v, cur) {
+  const base = `#/q/${encodeURIComponent(draft.id)}`;
+  const paths = V.changedPaths(v.answers, cur);
+  const items = paths.map((path) => {
+    const q = questionAt(tpl, path);
+    return h('section', { class: 'merge-row' },
+      pathHeading(tpl, cur, path),
+      diffNode(answerText(q.slot, V.getPath(v.answers, path)), answerText(q.slot, V.getPath(cur, path))));
+  });
+  mount(h('div', { class: 'page narrow doc' },
+    docHeader(labelFor(draft, tpl), `${revLabel(v)} compared with the current answers`,
+      `${paths.length} question${paths.length === 1 ? '' : 's'} differ`,
+      [h('a', { class: 'btn', href: `${base}/versions` }, '← Versions'),
+        h('button', { class: 'btn', type: 'button', onClick: () => restoreVersion(tpl, draft, v) }, `Restore ${revLabel(v)}`)]),
+    h('p', { class: 'muted small' }, 'Text taken out since ', revLabel(v), ' is ', h('del', { class: 'diff-del' }, 'struck through'), '; text added is ', h('ins', { class: 'diff-ins' }, 'marked'), '.'),
+    items.length ? items : h('p', { class: 'muted' }, 'No differences.')));
+}
+
+function restoreVersion(tpl, draft, v) {
+  if (!confirm(`Put the answers of ${revLabel(v)} back? The current answers are kept as a version first, so this can be undone.`)) return;
+  if (!readVersions(draft.id).some((x) => x.hash === currentHash(tpl, draft))) addVersion(tpl, draft, { source: 'saved', note: `Before restoring ${revLabel(v)}` });
+  draft.answers = JSON.parse(JSON.stringify(v.answers));
+  saveDraft(draft, true, tpl.version);
+  const nv = addVersion(tpl, draft, { source: 'restored', note: `Restored ${revLabel(v)}` });
+  toast(nv ? `Restored ${revLabel(v)} as ${revLabel(nv)}` : `Restored ${revLabel(v)}`);
+  goHash(`#/q/${encodeURIComponent(draft.id)}/versions`);
+}
+
+/** Takes one version out of the list. Its number is not given out again. */
+function deleteVersion(draft, v) {
+  const what = v.rev != null ? revLabel(v) : 'this earlier version';
+  const warn = [
+    `Delete ${what}${v.at ? ` (${fmtTime(v.at)})` : ''}? This cannot be undone.`,
+    'The current answers do not change.',
+    'A file sent out as this version can still be merged back, but you will be asked which version it started from.',
+  ].join('\n\n');
+  if (!confirm(warn)) return;
+  const list = readVersions(draft.id);
+  const i = list.findIndex((x) => x.hash === v.hash && x.rev === v.rev && x.at === v.at);
+  if (i < 0) return route();
+  const top = Math.max(Number(store.get(VTOP + draft.id)) || 0, ...list.map((x) => x.rev || 0));
+  if (top) store.set(VTOP + draft.id, String(top));
+  list.splice(i, 1);
+  if (list.length) writeVersions(draft.id, list); else store.del(VPREFIX + draft.id);
+  toast(`Deleted ${what}`);
+  route();
+}
+
+/** #1 — keep the answers as they are now, with a note. The first one is where an older capture's history starts. */
+function openSaveVersionDialog(tpl, draft, after) {
+  flushSave?.();
+  const last = latestOf(readVersions(draft.id));
+  if (last && last.hash === currentHash(tpl, draft)) return toast(`Nothing has changed since ${revLabel(last)}.`);
+  const dlg = h('dialog', { class: 'dialog', 'aria-labelledby': 'ver-title' });
+  const close = () => { dlg.close(); dlg.remove(); };
+  dlg.addEventListener('cancel', () => setTimeout(() => dlg.remove(), 0));
+  const name = h('input', { class: 'input', id: 'ver-by', type: 'text', value: myName(), autocomplete: 'name' });
+  const note = h('textarea', { class: 'input', id: 'ver-note', rows: 2, placeholder: last ? 'What changed, and why' : 'Starting point, before review' });
+  const save = () => {
+    const by = name.value.trim();
+    store.set(ME_KEY, by);
+    const v = addVersion(tpl, draft, { source: 'saved', note: note.value.trim() || (last ? '' : 'Starting point'), by });
+    close();
+    if (v) toast(`Saved as ${revLabel(v)}`);
+    after?.();
+  };
+  dlg.append(h('form', { class: 'dialog-body', method: 'dialog', onSubmit: (e) => { e.preventDefault(); save(); } },
+    h('h2', { id: 'ver-title' }, last || nextRev(draft.id) > 1 ? `Save as v${nextRev(draft.id)}` : 'Start versioning: save as v1'),
+    h('p', { class: 'small muted' }, last
+      ? `Keeps the answers as they are now. ${revLabel(last)} was saved ${fmtTime(last.at)}.`
+      : 'Keeps the answers as they are now, as the first version. Later versions, and edits that come back from other people, are compared with it.'),
+    h('div', { class: 'field' }, h('label', { class: 'field-label', for: 'ver-by' }, 'Your name'), name,
+      h('p', { class: 'small muted' }, 'Remembered in this browser and written into exported files, so others can see who made each version.')),
+    h('div', { class: 'field' }, h('label', { class: 'field-label', for: 'ver-note' }, 'Note'), note),
+    h('div', { class: 'dialog-actions' },
+      h('button', { class: 'btn', type: 'button', onClick: close }, 'Cancel'),
+      h('button', { class: 'btn primary', type: 'submit' }, 'Save version'))));
+  document.body.append(dlg);
+  dlg.showModal();
+  note.focus();
+}
+
+/** The documents in a file that belong to this capture; a lone document is taken on trust, after asking. */
+async function docsForDraft(tpl, draft, file) {
+  const docs = A.parseBundle(await file.text());
+  const mine = docs.filter((d) => d.meta?.draft?.id === draft.id || V.readStamp(d).lineage === lineageOf(draft));
+  if (mine.length) return mine;
+  if (docs.length !== 1) throw new Error(`${file.name} holds ${docs.length} questionnaires, and none of them is this one.`);
+  const d = docs[0];
+  if (d.template?.id && d.template.id !== tpl.id) throw new Error(`${file.name} was made with “${d.template.title || d.template.id}”, not “${tpl.title}”.`);
+  const theirs = docLabel(tpl, normAnswers(tpl, d.answers)) || file.name;
+  if (!confirm(`${file.name} does not say which capture it belongs to. Use “${theirs}” as a version of “${labelFor(draft, tpl)}”?`)) return [];
+  return [d];
+}
+
+/** #3 — file an old export under this capture, dated as it was, without touching the current answers. */
+async function addOlderFiles(tpl, draft, files) {
+  let added = 0;
+  const notes = [];
+  for (const f of files) {
+    let docs;
+    try { docs = await docsForDraft(tpl, draft, f); } catch (e) { notes.push(e.message); continue; }
+    for (const doc of docs) {
+      const answers = normAnswers(tpl, doc.answers);
+      const hash = V.fingerprint(answers);
+      const list = readVersions(draft.id);
+      const dup = list.find((v) => v.hash === hash && v.answers);
+      if (dup) { notes.push(`${f.name} has the same answers as ${revLabel(dup)}`); continue; }
+      const st = V.readStamp(doc);
+      const at = st.at || doc.meta?.submitted_at || doc.meta?.exported_at || doc.meta?.draft?.updated_at || new Date(f.lastModified || Date.now()).toISOString();
+      // Known from a file's history but without its answers: this file supplies them.
+      const known = list.find((v) => v.hash === hash && !v.answers);
+      if (known) { known.answers = answers; known.source = 'added'; if (writeVersions(draft.id, list)) added++; continue; }
+      list.push({ rev: null, hash, parent: null, by: st.by || doc.meta?.submitted_by?.name || '', at, note: `Added from ${f.name}`, source: 'added', answers });
+      if (writeVersions(draft.id, list)) added++;
+    }
+  }
+  if (added) toast(`${added} earlier version${added === 1 ? '' : 's'} added${notes.length ? ` · ${notes.join(' · ')}` : ''}`);
+  else if (notes.length) toast(notes.join(' · '), 'error');
+  route();
+}
+
+async function mergeFromFile(tpl, draft, file) {
+  if (!file) return;
+  try {
+    const docs = await docsForDraft(tpl, draft, file);
+    if (docs.length) startMerges(docs.map((doc) => ({ draftId: draft.id, doc, name: file.name })));
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function startMerges(edits) {
+  const ready = [];
+  const saved = [];
+  for (const e of edits) {
+    const draft = readDraft(e.draftId);
+    const tpl = draft ? await getTemplate(draft.templateId).catch(() => null) : null;
+    if (!tpl) continue;
+    const { version, knownBefore, same } = recordIncoming(tpl, draft, e);
+    const pm = { ...e, knownBefore, baseHash: undefined, choices: {} };
+    if (same) saved.push(`${e.name} is the same as your ${labelFor(draft, tpl)}${version ? ` (${revLabel(version)})` : ''}, nothing to merge`);
+    else if (version) saved.push(`${e.name} → ${revLabel(version)} of ${labelFor(draft, tpl)}`);
+    if (mergeState(tpl, draft, pm).news) ready.push(pm);
+  }
+  if (saved.length) toast(saved.length === 1 && saved[0].includes('nothing to merge') ? saved[0] : `Saved as a version: ${saved.join(' · ')}`);
+  const [first, ...rest] = ready;
+  state.mergeQueue = rest;
+  state.pendingMerge = first || null;
+  if (first) return goHash(`#/q/${encodeURIComponent(first.draftId)}/merge`);
+  // Nothing new to merge: show where the copy went.
+  const only = edits.length === 1 ? readDraft(edits[0].draftId) : null;
+  goHash(only ? `#/q/${encodeURIComponent(only.id)}/versions` : '#/');
+}
+
+function nextMerge() {
+  const next = state.mergeQueue.shift();
+  if (next) { state.pendingMerge = next; goHash(`#/q/${encodeURIComponent(next.draftId)}/merge`); return true; }
+  state.pendingMerge = null;
+  return false;
+}
+
+// ---- the Merge page
+
+function mergeState(tpl, draft, pm) {
+  const st = V.readStamp(pm.doc);
+  const mine = normAnswers(tpl, draft.answers);
+  const theirs = normAnswers(tpl, pm.doc.answers);
+  const theirsHash = V.fingerprint(theirs);
+  // Recorded on arrival, the file is in the list now; it can only be its own starting point
+  // if it was there before (a version of yours, sent back unchanged).
+  const list = readVersions(draft.id).filter((v) => pm.knownBefore || v.hash !== theirsHash);
+  const auto = V.findBase(st, list);
+  const baseV = pm.baseHash === undefined ? auto : (pm.baseHash ? list.find((v) => v.hash === pm.baseHash) || null : null);
+  const rows = V.merge3(baseV?.answers || null, mine, theirs);
+  const news = rows.filter((r) => r.status === 'theirs' || r.status === 'conflict').length;
+  return { st, list, auto, baseV, mine, theirs, rows, news };
+}
+
+function renderMerge(draft, tpl) {
+  const base = `#/q/${encodeURIComponent(draft.id)}`;
+  const pm = state.pendingMerge;
+  if (!pm || pm.draftId !== draft.id) return location.replace(`${base}/versions`);
+  const { st, list, auto, baseV, mine, theirs, rows } = mergeState(tpl, draft, pm);
+  const who = st.by || (st.editedOutside ? '' : pm.doc.meta?.submitted_by?.name) || '';
+  const from = who ? `${who}’s edit` : 'the edit';
+  const count = (s) => rows.filter((r) => r.status === s).length;
+  const conflicts = count('conflict');
+  const news = count('theirs') + conflicts;
+
+  const cancel = () => {
+    if (!nextMerge()) goHash(`${base}/versions`);
+  };
+  const actions = [h('button', { class: 'btn', type: 'button', onClick: cancel }, state.mergeQueue.length ? 'Skip this one' : 'Cancel')];
+
+  const intro = [];
+  if (pm.doc.template?.id && pm.doc.template.id !== tpl.id) intro.push(h('p', { class: 'note' }, `This file was made with “${pm.doc.template.title || pm.doc.template.id}”. Answers are matched by question.`));
+  if (st.editedOutside) intro.push(h('p', { class: 'note' }, `${pm.name} was changed outside this app after it was exported as v${st.stampedRev ?? '?'}. It is merged as an edit of that version.`));
+  if (!auto) {
+    const pick = h('select', {
+      class: 'input ver-select', id: 'merge-base',
+      onChange: (e) => { pm.baseHash = e.target.value; renderMerge(draft, tpl); },
+    },
+    h('option', { value: '' }, 'I don’t know — show every difference'),
+    list.filter((v) => v.answers).sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')))
+      .map((v) => h('option', { value: v.hash }, `${revLabel(v)} · ${fmtTime(v.at)}${v.note ? ` · ${clip(v.note, 50)}` : ''}`)));
+    pick.value = pm.baseHash || '';
+    intro.push(h('div', { class: 'note' },
+      h('p', {}, list.some((v) => v.answers)
+        ? 'This file does not say which of your versions it was made from, so the app cannot tell who changed what. If you know which version you sent, choose it, and only the questions changed on both sides need a decision.'
+        : 'There are no versions of this capture in this browser yet, so the app cannot tell who changed what. Every question that differs is shown; choose the answer to keep for each.'),
+      list.some((v) => v.answers) ? h('label', { class: 'field-label', for: 'merge-base' }, 'Version it was made from') : null,
+      list.some((v) => v.answers) ? pick : null));
+  }
+
+  const helpOpen = store.get(MERGE_HELP_KEY) !== 'closed';
+  const legendItem = (tone, chipText, text) => h('li', {}, h('span', { class: `ver-chip chip-${tone}` }, chipText), h('span', {}, text));
+  const help = h('details', {
+    class: 'merge-help card', open: helpOpen || null,
+    onToggle: (e) => store.set(MERGE_HELP_KEY, e.target.open ? 'open' : 'closed'),
+  },
+  h('summary', {}, 'How merging works'),
+  h('p', {}, baseV
+    ? ['The app compares three sets of answers: ', h('strong', {}, `${revLabel(baseV)}`), ', the version the file was made from; ', h('strong', {}, 'yours'), ' as they are now; and ', h('strong', {}, `${who ? `${who}’s` : 'the file’s'}`), '. Comparing each side with where it started shows who changed what.']
+    : ['The app cannot tell where the file started, so it cannot tell who changed what. Every question that differs is shown for you to decide. If you know which version you sent, choose it above and most questions sort themselves.']),
+  h('ul', { class: 'merge-legend' },
+    baseV ? legendItem('ok', 'taken in', `Only ${who || 'the file'} changed it. Their answer goes in.`) : null,
+    baseV ? legendItem('keep', 'kept', 'Only you changed it, or you both made the same change. Your answer stays.') : null,
+    legendItem('warn', 'you choose', `${baseV ? 'You both changed it, differently.' : 'The answers differ.'} Pick Keep yours, Take ${who ? `${who}’s` : 'the file’s'}, or Write a combined answer, which starts with both texts for you to edit. A question you leave alone keeps your answer.`)),
+  h('p', { class: 'small muted' }, 'Nothing changes until you press Save the merge at the bottom. Cancel leaves your answers as they are; the file stays in Versions, so you can merge it later.'));
+
+  const choiceOf = (k) => pm.choices[k] ?? 'mine';
+  const rowNode = (r) => {
+    const k = JSON.stringify(r.path);
+    const q = questionAt(tpl, r.path);
+    const [b, m, t] = [answerText(q.slot, r.base), answerText(q.slot, r.mine), answerText(q.slot, r.theirs)];
+    const chip = {
+      theirs: ['ok', `${who || 'Their'} change · taken in`],
+      mine: ['keep', 'Your change · kept'],
+      both: ['keep', 'Same change on both sides'],
+      conflict: ['warn', baseV ? 'Changed on both sides · you choose' : 'Differs · you choose'],
+    }[r.status];
+    const host = h('section', { class: `merge-row merge-${r.status}` });
+    const draw = () => {
+      const kids = [h('div', { class: 'merge-row-head' }, pathHeading(tpl, mine, r.path), h('span', { class: `ver-chip chip-${chip[0]}` }, chip[1]))];
+      if (r.status !== 'conflict') {
+        kids.push(answerBox(r.status === 'theirs' ? t : m));
+        if (baseV) kids.push(h('p', { class: 'small muted' }, `Was, in ${revLabel(baseV)}: `, b || 'not answered'));
+      } else {
+        const c = choiceOf(k);
+        const canWrite = (typeof r.mine === 'string' || r.mine == null) && (typeof r.theirs === 'string' || r.theirs == null);
+        kids.push(h('div', { class: `merge-cols${baseV ? ' three' : ''}` },
+          baseV ? h('div', { class: 'merge-col' }, h('p', { class: 'merge-col-head' }, `${revLabel(baseV)} — where you both started`), answerBox(b)) : null,
+          h('div', { class: `merge-col${c === 'mine' ? ' chosen' : ''}` }, h('p', { class: 'merge-col-head' }, 'Yours'), answerBox(m)),
+          h('div', { class: `merge-col${c === 'theirs' ? ' chosen' : ''}` }, h('p', { class: 'merge-col-head' }, who ? `${who}’s` : 'In the file'), answerBox(t))));
+        const radio = (val, label) => h('label', { class: 'merge-pick' },
+          h('input', { type: 'radio', name: `pick-${k}`, value: val, checked: (typeof c === 'object' ? 'write' : c) === val ? true : null,
+            onChange: () => { pm.choices[k] = val === 'write' ? { value: typeof c === 'object' ? c.value : [m, t].filter(Boolean).join('\n') } : val; draw(); } }),
+          h('span', {}, label));
+        kids.push(h('fieldset', { class: 'merge-picks' }, h('legend', { class: 'visually-hidden' }, `Answer to keep for ${q.key}`),
+          radio('mine', 'Keep yours'), radio('theirs', who ? `Take ${who}’s` : 'Take the file’s'), canWrite ? radio('write', 'Write a combined answer') : null));
+        if (typeof c === 'object') {
+          const ta = h('textarea', { class: 'input', rows: 3, 'aria-label': `Combined answer for ${q.key}`, value: c.value, onInput: (e) => { grow(e.target); c.value = e.target.value; } });
+          kids.push(ta);
+          requestAnimationFrame(() => grow(ta));
+        }
+      }
+      host.replaceChildren(...kids);
+    };
+    draw();
+    return host;
+  };
+
+  const noteInput = h('input', {
+    class: 'input', id: 'merge-note', type: 'text',
+    value: `Merged ${from}${baseV ? ` (made from ${revLabel(baseV)})` : ''}${pm.name ? ` · ${pm.name}` : ''}`,
+  });
+  const save = () => {
+    flushSave?.();
+    const now = readVersions(draft.id);
+    // Nothing is lost: your answers as they were, and the file as it arrived, both stay in the list.
+    if (!now.some((v) => v.hash === V.fingerprint(mine))) addVersion(tpl, draft, { source: 'saved', note: `Before merging ${from}` });
+    if (!readVersions(draft.id).some((v) => v.hash === V.fingerprint(theirs))) {
+      addVersion(tpl, draft, {
+        source: 'received', answers: theirs, by: who, dedupe: false, parent: baseV?.hash || null,
+        note: st.note ? `${st.note} · ${pm.name}` : `From ${pm.name}`, at: st.at || null, theirRev: st.rev,
+      });
+    }
+    const before = latestOf(readVersions(draft.id));
+    draft.answers = V.applyMerge(mine, rows, pm.choices);
+    saveDraft(draft, true, tpl.version);
+    const mineV = readVersions(draft.id).find((v) => v.hash === V.fingerprint(mine));
+    const v = addVersion(tpl, draft, { source: 'merged', note: noteInput.value.trim(), parent: mineV?.hash || before?.hash || null, dedupe: false });
+    toast(v ? `Merged as ${revLabel(v)}` : 'Merged');
+    if (!nextMerge()) goHash(`${base}/versions`);
+  };
+
+  const summary = !news
+    ? h('p', { class: 'note' }, rows.length
+      ? 'Nothing new in this file: every difference is a change you have made since. Your answers stay as they are.'
+      : 'Nothing to merge: the file’s answers are the same as yours.')
+    : h('div', { class: 'merge-counts' },
+      [['theirs', `taken from ${who || 'the file'}`, 'ok'], ['mine', 'your changes, kept', 'keep'], ['conflict', baseV ? 'changed on both sides — you choose' : 'differ — you choose', 'warn']]
+        .filter(([s]) => count(s)).map(([s, label, tone]) => h('div', { class: `merge-count chip-${tone}` }, h('strong', {}, String(count(s))), h('span', {}, label))));
+
+  mount(h('div', { class: 'page narrow doc' },
+    docHeader(labelFor(draft, tpl), `Merge ${from}`,
+      [pm.name, st.at ? `exported ${fmtTime(st.at)}` : null, baseV ? `made from ${revLabel(baseV)}` : null].filter(Boolean).join(' · '), actions),
+    intro, summary, news ? help : null,
+    conflicts ? h('h2', { class: 'merge-group' }, `To decide (${conflicts})`) : null,
+    rows.filter((r) => r.status === 'conflict').map(rowNode),
+    rows.length > conflicts && news ? h('h2', { class: 'merge-group' }, `Already sorted (${rows.length - conflicts})`) : null,
+    rows.filter((r) => r.status !== 'conflict').map(rowNode),
+    news ? h('div', { class: 'merge-save card' },
+      h('div', { class: 'field' }, h('label', { class: 'field-label', for: 'merge-note' }, 'Note for this version'), noteInput),
+      h('p', { class: 'small muted' }, conflicts ? `Questions you have not decided keep your answer.` : '', ' Your answers before the merge and the file as it arrived are both kept in Versions.'),
+      h('div', { class: 'dialog-actions' },
+        h('button', { class: 'btn', type: 'button', onClick: cancel }, 'Cancel'),
+        h('button', { class: 'btn primary', type: 'button', onClick: save }, 'Save the merge'))) : null));
+}
+
 // ---------------------------------------------------------------- send
 
 function openSendDialog(draft, tpl) {
   const cfg = state.config;
-  const doc = () => A.buildDocument(tpl, draft.answers, {});
+  const doc = () => A.buildDocument(tpl, draft.answers, revisionMeta(tpl, draft, true));
   const base = [tpl.id, slug(labelFor(draft, tpl)).slice(0, 40), new Date().toISOString().slice(0, 10)].join('-');
   const dlg = h('dialog', { class: 'dialog', 'aria-labelledby': 'send-title' });
   const close = () => { dlg.close(); dlg.remove(); };
