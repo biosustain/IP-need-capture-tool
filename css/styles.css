@@ -389,3 +389,9 @@ ul.checks li.on { color: var(--ink); }
 .merge-legend .ver-chip { justify-self: start; }
 .merge-group { font-size: 1rem; margin: 22px 0 10px; }
 @media (max-width: 560px) { .merge-legend li { grid-template-columns: 1fr; gap: 4px; } }
+
+/* Naming a version by hand */
+.import-as { display: flex; align-items: center; gap: 8px; flex-basis: 100%; margin-top: 4px; }
+.import-as select { width: auto; max-width: 100%; padding-block: 4px; }
+.merge-pick-need .merge-offer-head p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.merge-pick-need select { width: auto; max-width: 100%; padding-block: 4px; }

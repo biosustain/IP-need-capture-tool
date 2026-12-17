@@ -694,6 +694,17 @@ function openImportDialog(incoming, problems, edits = []) {
     || state.index.find((t) => t.id === d.templateId)?.title
     || d.templateId || 'unknown template';
 
+  // A copy the app could not match (a changed need ID, no stamp) can still be named a version by hand.
+  const versionOf = new Map();
+  const targetPick = (d) => {
+    const mine = listDrafts(d.templateId).filter((x) => x.id !== d.id);
+    if (!mine.length) return null;
+    return h('label', { class: 'import-as small' },
+      h('span', { class: 'muted' }, 'Save as'),
+      h('select', { class: 'input', onChange: (e) => { if (e.target.value) versionOf.set(d, e.target.value); else versionOf.delete(d); } },
+        h('option', { value: '' }, 'A new need'),
+        mine.map((x) => h('option', { value: x.id }, `A version of ${clip(labelFor(x, tplIfLoaded(x.templateId)), 60)}`))));
+  };
   const rows = incoming.map((d) => {
     const clash = d.id && existing.has(d.id);
     const usable = !!d.templateId;
@@ -701,7 +712,8 @@ function openImportDialog(incoming, problems, edits = []) {
       h('span', { class: 'import-name' }, nameOf(d)),
       clash ? h('span', { class: 'badge' }, 'already here') : null,
       !usable ? h('span', { class: 'small danger-text' }, 'names no template, cannot be imported') : null,
-      h('span', { class: 'import-tpl small muted' }, tplNameOf(d)));
+      h('span', { class: 'import-tpl small muted' }, tplNameOf(d)),
+      usable && !clash ? targetPick(d) : null);
   });
 
   const modeChoice = h('fieldset', { class: 'import-modes' },
@@ -728,7 +740,13 @@ function openImportDialog(incoming, problems, edits = []) {
       h('button', { class: 'btn', type: 'button', onClick: close }, 'Cancel'),
       h('button', {
         class: 'btn primary', type: 'button',
-        onClick: () => { close(); applyImport(incoming, mode, edits); },
+        onClick: () => {
+          close();
+          const chosen = incoming.filter((d) => versionOf.has(d)).map((d) => ({ draftId: versionOf.get(d), doc: d.doc, name: d.fileName }));
+          const rest = incoming.filter((d) => !versionOf.has(d));
+          if (!rest.length) return startMerges([...edits, ...chosen]);
+          applyImport(rest, mode, [...edits, ...chosen]);
+        },
       }, 'Import'))));
   document.body.append(dlg);
   dlg.showModal();
@@ -1456,6 +1474,17 @@ function renderOpened() {
         h('p', {}, 'This file is another version of ', h('strong', {}, labelFor(mine, tpl)), ', saved in this browser.'),
         h('button', { class: 'btn small primary', type: 'button', onClick: () => startMerges([{ draftId: mine.id, doc, name }]) }, 'Merge as new version')),
       h('p', { class: 'merge-offer-hint' }, 'This goes through the differences question by question for you to decide what to keep and what not to. Then it is saved as a new version. Your answers and the file are both kept in Versions first, so nothing is lost. To keep the file as a separate need instead, use Edit a copy.'));
+  } else if (tpl && listDrafts(tpl.id).length) {
+    const pick = h('select', { class: 'input', 'aria-label': 'Need this file is a version of' },
+      h('option', { value: '' }, 'Choose a need…'),
+      listDrafts(tpl.id).map((x) => h('option', { value: x.id }, clip(labelFor(x, tpl), 70))));
+    const go = h('button', { class: 'btn small', type: 'button', disabled: true,
+      onClick: () => pick.value && startMerges([{ draftId: pick.value, doc, name }]) }, 'Merge as new version');
+    pick.addEventListener('change', () => { go.disabled = !pick.value; });
+    banner = h('div', { class: 'note merge-offer merge-pick-need' },
+      h('div', { class: 'merge-offer-head' },
+        h('p', {}, 'Is this a version of a need you have? ', pick), go),
+      h('p', { class: 'merge-offer-hint' }, 'The file does not name a need saved in this browser, for example because its need ID was changed. If you know which need it is, choose it to merge the file as a new version of it. Otherwise use Edit a copy to keep it as a separate need.'));
   } else if (!tpl) banner = h('p', { class: 'note' }, `The template “${doc.template.id || 'unknown'}” is not available here, so answers are shown as recorded.`);
   else if (doc.template.version && doc.template.version !== tpl.version) banner = h('p', { class: 'note' }, 'These answers were made with an earlier version of the template. Answers are matched by question; anything that no longer matches is listed at the end.');
 
@@ -1598,12 +1627,15 @@ function findByLineage(lineage) {
  * The need IDs a capture carries, with its template: what makes two unstamped copies the same
  * need. A capture with no need ID has no such identity, and is never matched by it.
  */
+/** NEED-2, NEED_02, need 2 and NEED2 are one ID: case, separators and leading zeros are ignored. */
+const normNeedId = (x) => String(x || '').toUpperCase().replace(/[\s_\-]+/g, '').replace(/(^|\D)0+(?=\d)/g, '$1');
+
 function needKey(d, tpl) {
   if (!tpl || !d?.answers) return null;
   const n = A.needCount(tpl, d.answers);
   const ids = new Set();
   for (let i = 0; i < (n || 1); i++) {
-    const id = answerAt(tpl, d.answers, n ? i : null, 'need_id').toUpperCase();
+    const id = normNeedId(answerAt(tpl, d.answers, n ? i : null, 'need_id'));
     if (id) ids.add(id);
   }
   return ids.size ? `${d.templateId}::${[...ids].sort().join('|')}` : null;

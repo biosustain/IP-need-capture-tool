@@ -61,7 +61,13 @@ from the answers it has today.
 
 Two captures are the same need when one was exported from the other (their stamps say so), or when
 they use the same questionnaire and carry the same need ID, such as `NEED-0007`. A capture with no
-need ID is never matched by it.
+need ID is never matched by it. Case, spaces, dashes, underscores and leading zeros are ignored, so
+`NEED-2`, `need 2` and `NEED_002` are one ID. The file name plays no part.
+
+**When the app cannot tell.** If someone changed the need ID, or the file was never exported from
+the app, you can still say which need it is. In the import dialog, each new file has a **Save as**
+choice: a new need, or a version of one of your needs on the same questionnaire. An opened file
+that matches nothing shows **Is this a version of a need you have?** with the same choice.
 
 **Importing another copy never adds a second row.** It becomes a version of the need already here,
 and, if it has anything new, opens the merge page.
