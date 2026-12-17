@@ -13,6 +13,16 @@ meta:
   exported_at: '2026-11-24T15:22:02.350Z'
   submitted_at: '…'            # on submission
   submitted_by: { name: …, email: … }
+  revision:                    # which version this file is — see docs/versions.md
+    lineage: need-capture-short-mh2k8f0a1b   # the same for every version of this capture
+    rev: 3
+    hash: c90a6e71d2f4         # fingerprint of the answers; blanks and key order ignored
+    parent: 7be3d015a9c0       # the version this one was made from
+    by: Ding He
+    at: '2026-12-09T09:02:11.000Z'
+  history:                     # the versions before it, without their answers
+    - { rev: 1, hash: a41f09c2b7e1, by: Ding He, at: '2026-12-02', note: Starting point }
+    - { rev: 2, hash: 7be3d015a9c0, by: Ding He, at: '2026-12-04' }
 answers:
   capture_details:
     project_id: P5.1

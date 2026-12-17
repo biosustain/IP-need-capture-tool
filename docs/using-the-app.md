@@ -79,6 +79,9 @@ one coat: a routing answer spanning several streams, no acceptance check, no sta
 no named tester. Those notes are advisory and never block anything.
 
 ## Receiving answers
+An edited copy of a need you already have is merged rather than added: see
+[Versions and merging edits](versions.md).
+
 The app never sends anything anywhere. When a client finishes, **Send your answers** downloads the
 YAML and offers a `mailto:` link per entry in `contacts`, pre-filled with the questionnaire's name;
 the client attaches that file to the email.
