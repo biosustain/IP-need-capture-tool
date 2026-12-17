@@ -105,10 +105,9 @@ covers most agent-written work — needs an approval beyond the required one. An
 can bypass the ruleset: since it requires no status check, that single review is the only gate
 `main` has.
 
-The agent skills under `.claude/skills/` are developed on the long-lived `workshop` branch and
-reach `main` as one reviewed pull request per batch, so work in progress never touches the deployed
-site. That branch's model and checks are in
-[`CONTRIBUTING.md` on `workshop`](https://github.com/biosustain/IP-need-capture-tool/blob/workshop/CONTRIBUTING.md).
+The agent skills under [`.claude/skills/`](.claude/skills/) reach `main` as one reviewed pull
+request per batch, so work in progress never touches the deployed site. Branch from `main`, keep a
+skill to its own branch, and open one pull request for it.
 
 ## License
 
